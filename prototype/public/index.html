@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Háblalo Easy Read · Lectura fácil con pictogramas</title>
+<!--
+  ===========================================================================
+  Háblalo Easy Read (repo: hablalo-easy-read) — PROTOTIPO DE INTERFAZ (para el desarrollador)
+  ---------------------------------------------------------------------------
+  Qué es: un "buscador de lectura fácil". Formato de buscador clásico
+  (una caja, dos botones), pero el resultado es el texto en lectura fácil:
+  una frase por línea, con un pictograma.
+
+  Qué funciona en este prototipo (todo en el navegador, sin servidor):
+   - Pegar texto → "Hacerlo fácil" / "Leémelo"
+   - Subir PDF o TXT (PDF con pdf.js, se carga solo al usarlo)
+   - Dictar con el micrófono (Web Speech API, si el navegador lo soporta)
+   - Lectura en voz alta con resaltado de la frase (speechSynthesis)
+   - Modo tarjetas (flechas del teclado), imprimir
+   - Panel de accesibilidad: tamaño de letra, alto contraste, modo oscuro,
+     letra más legible, velocidad de la voz (se guarda en el navegador)
+   - 3 idiomas de interfaz: es / en / pt
+   - Pictogramas de ARASAAC pedidos a su API en tiempo real (NO se guardan
+     en el repo → el código puede ir con Apache 2.0)
+
+  IA (simplificación):
+   - La página llama a la API de /worker (Cloudflare Workers AI, plan gratis).
+     El mismo worker publica esta página y la API: no hay que configurar nada.
+     Ver DEPLOY.md. Para probar contra otra API: ?api=URL en la dirección.
+   - Si la API no responde o se agota el cupo del día, la página usa sola
+     los ejemplos cargados a mano o una regla básica: la demo nunca se rompe.
+   - Contrato: POST /api/simplify { text, lang, level: "easy" | "very" }
+       → { lines: [ { text: "Frase corta.", keywords: ["palabra"] } ] }
+
+  Qué falta:
+   - Foto de un papel (OCR) → segunda etapa (se puede hacer con el mismo worker).
+   - Marca: logo oficial de Háblalo (la H con sonrisa) embebido como máscara
+     (toma el color de --accent, así funciona en modo oscuro y alto contraste).
+     Azul oficial #3D47F0. Pedir el SVG a diseño para reemplazar el PNG.
+  ===========================================================================
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFEUlEQVR4Xu1Z22scZRQ/3zeXzO7G3JO6SZPYQqiSFkSqtTWbWhBESTF9EAQFBRVBLXhDBWlfSl/sU/+AirT4JEXogw8+iFRrc6lPVkopQtHEpjFNm6S7s5fZ75PfZKcMcWc3M7MUOju/MGx2Lud853fOnMu3LPP8HUlNDN7EttuICYgjoMkRR0CTB0AcAXEExK9AkyOOgCYPgDgC1LARwDmVhSBlx4hy5diRZBtJqjpdfvJFtvTXnNjGGQkhqxPvXOvr5f+c/DJlKbzKfYzYkWO51avXyo85usPYEJoAB7pO1sN9fMBrMarKrnld2whVpfJAmg953a/rtLxZWfXQMAKkJBz2ByNiGxXLKue8ACGWRSVFIdUtz/kf1xuFhhEAMEbMthSfIQEZ/5PXINluxFUgpKMeeMQEPPAuDImYgDAEonFROJXDyAgD6MYawsgIXAYZI4mOTlikYxGcswZW59rgjEnoLFmkV8qvlDJY6Q0UAVAOhaOPKpcPTejnQYRpypYwnvADMy9boHNyQj+/a1T5HWsJGgm+IwCeR7tj6Cz3+UfJ5PAQ3/nE4+rUzG9WSUgaqdYFNhJCktgxoiy+9krL8oGMNv73vLj+5nt3s8WiNBiaUZ+R4JsADCDlMqnvvm1cGh7i4yWLivvHtKf3j2l2K+zVBcJDNnl1gHu4x31OZ/jpB4kMxED34AB/5PA7xs8nTpoZRSELa6unI1QnCAV7n1JnJyf08XKZLE0lXQgq1zIeKBSlDu8wjnxBZSzWfeAcruGeQpE8XyeQAF3QCd1Yw8EX9MzYXm3ar/GA7xzQ280XPj6cGLANroyrnJNSr/8fHOD/tujMxCIxPuPTfTjndJ3yg1v5jVrycA067QTIiWMtH75vDGOM9uN9+3m/vw4fP5qczuzT9mBa4wopnG2ORHjs1rJYvLkol5ZuiezKqiya5vpcl0gw1t7G9O4untrSx7p7uvkWx8B6gPGIAlUl7eKMNfvZ0eyT9Z5xw9f7Apw6XeiSRNPj+7Q9+A7l8EI9ImBQbw9P9/ZQmtadFwpIhlKQwMgM4y9MlWa+OlNo9yvUdwQ4eO6A9usbrxrpoa18G85hQbVIcPYKnB0jfHcv9l7IYwzGRF1jpHbrmpsX17/+Jj//w4+lZ/waH+gVcOot6rBhsOxLL+qXDh3Ut/en+WC9RNgIODoWboq5s+eKf577vrjbNGXKvS4/egJHgHs/LpFg2Zcn9dm3Xjee9YoE5ADHuzbzGzzsRAR2ffBXLQc4sk+dzv/07XfF3TlTttqZvLIv6cdwB77YcgNZGzVb06gAD1yYsvptwzy2vmAQXpF7Oz1U2UKrvArOedzjlQAd2b9ctPphPHTbLbkInlR8J0E3ULNRyrCIVIrlvTwAI/+4Ur7c2sqSnR2sM5VkDyFxuaMAVSWbk2u378jbKyvi7q5RdacXEdAFndDtt/PbiFAEOMAihMBeaHXA0OMncu3zN8RQWxtbTiXZgmGwgq5RCU8US6Tl87Ilm5OptTW5vaODLZ0904aGSamWV6DLbqpC7zxSYwjYDAxjPUJWV2UXjlrPJA1mMkadm5EbFg2JgM0AVQNhyzC/ew0szB5muPA50ITBfSOgkvTsGu/5yxDaiftoPBC4CkQFMQFR8WRQxAQEZS4qiAmIiieDoukJCDwORwVNHwExAVEJ5aCICQjKXFQQExAVTwZFTEBQ5qKCmICoeDIoYgKCMhcVND0B/wGa7gOoli+8pwAAAABJRU5ErkJggg==">
+<style>
+  :root{
+    --logo:url("data:image/png;base64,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");
+    --accent:#3D47F0;          /* azul oficial Háblalo */
+    --accent-ink:#ffffff;
+    --bg:#ffffff;
+    --fg:#1f1f1f;
+    --muted:#5f6368;
+    --box:#ffffff;
+    --chip:#f1f3f4;
+    --border:#dfe1e5;
+    --shadow:0 1px 6px rgba(32,33,36,.18);
+    --hl:#fff4c2;
+    --font:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size:16px;
+  }
+  body.dark{
+    --bg:#202124; --fg:#e8eaed; --accent:#8C93FF; --accent-ink:#101458; --muted:#9aa0a6; --box:#303134;
+    --chip:#303134; --border:#5f6368; --shadow:0 1px 6px rgba(0,0,0,.5); --hl:#4a4320;
+  }
+  body.hc{
+    --bg:#000; --fg:#fff; --muted:#fff; --box:#000; --chip:#000;
+    --border:#fff; --accent:#ffd400; --accent-ink:#000; --shadow:none; --hl:#5a4a00;
+  }
+  body.fs-1{font-size:19px}
+  body.fs-2{font-size:23px}
+  body.dys{--font:"Lexend", var(--font); letter-spacing:.03em; word-spacing:.12em}
+
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--fg); font-family:var(--font);
+    display:flex; flex-direction:column; min-height:100vh; line-height:1.5;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* ---------- Barra superior ---------- */
+  .topbar{display:flex;justify-content:flex-end;align-items:center;gap:.5rem;padding:.75rem 1rem;min-height:64px}
+  .icon-btn{
+    background:transparent;border:0;border-radius:50%;width:44px;height:44px;
+    display:inline-grid;place-items:center;color:var(--muted);
+  }
+  .icon-btn:hover{background:var(--chip)}
+  .icon-btn svg{width:22px;height:22px}
+  .icon-btn[disabled]{opacity:.35;cursor:not-allowed}
+  .a11y-btn{
+    display:flex;align-items:center;gap:.4rem;border:1px solid var(--border);
+    background:var(--box);border-radius:999px;padding:.45rem .9rem;color:var(--fg);
+  }
+  .a11y-btn svg{width:20px;height:20px}
+
+  /* ---------- Inicio ---------- */
+  main{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 1rem}
+  .home{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:16vh}
+  .logo{
+    font-size:clamp(2.5rem,9vw,4.2rem);margin:0 0 .9rem;display:flex;align-items:flex-end;
+    gap:.28em;user-select:none;line-height:1;
+  }
+  .wordmark{
+    display:block;height:1em;aspect-ratio:560/116;background:var(--accent);
+    -webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;
+  }
+  .logo .er{
+    font-family:Montserrat,var(--font);font-weight:500;font-size:.56em;letter-spacing:-.01em;
+    color:var(--fg);line-height:1;margin-bottom:.02em;white-space:nowrap;
+  }
+  .tagline{color:var(--muted);margin:0 0 1.75rem;font-size:1.05rem}
+
+  /* ---------- Caja ---------- */
+  form.search{width:100%;max-width:720px}
+  .box{
+    display:flex;align-items:flex-end;gap:.25rem;background:var(--box);
+    border:1px solid var(--border);border-radius:28px;padding:.35rem .5rem;
+    transition:box-shadow .15s;
+  }
+  .box:hover,.box:focus-within{box-shadow:var(--shadow);border-color:transparent}
+  body.hc .box:focus-within{border-color:var(--fg)}
+  .box textarea{
+    flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--fg);
+    font:inherit;font-size:1.05rem;line-height:1.5;padding:.55rem .25rem;
+    min-height:44px;max-height:12.5em;overflow-y:auto;
+  }
+  .box textarea::placeholder{color:var(--muted)}
+  .plus-wrap{position:relative}
+  .menu{
+    position:absolute;top:50px;left:0;z-index:10;background:var(--box);border:1px solid var(--border);
+    border-radius:16px;box-shadow:var(--shadow);padding:.4rem;min-width:260px;display:none;
+  }
+  .menu.open{display:block}
+  .menu button{
+    display:flex;gap:.6rem;align-items:center;width:100%;text-align:left;background:transparent;
+    border:0;border-radius:10px;padding:.65rem .75rem;
+  }
+  .menu button:hover:not([disabled]){background:var(--chip)}
+  .menu button[disabled]{opacity:.45;cursor:not-allowed}
+  .menu svg{width:20px;height:20px;flex:none}
+
+  .actions{display:flex;justify-content:center;gap:.75rem;margin-top:1.6rem;flex-wrap:wrap}
+  .btn{
+    background:var(--chip);border:1px solid transparent;border-radius:10px;
+    padding:.65rem 1.2rem;font-size:1rem;min-height:44px;
+  }
+  .btn:hover{border-color:var(--border)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.08)}
+
+  .examples{margin-top:1.6rem;color:var(--muted);font-size:.95rem;text-align:center}
+  .examples button{
+    background:transparent;border:0;color:var(--accent);padding:.2rem .35rem;text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .offered{margin-top:1.1rem;color:var(--muted);font-size:.95rem}
+  .offered button{background:transparent;border:0;color:var(--accent);padding:.2rem .35rem}
+
+  /* ---------- Resultados ---------- */
+  .results-head{display:none}
+  body.has-results .home{display:none}
+  body.has-results .results-head{
+    display:flex;align-items:center;gap:1.25rem;width:100%;padding:0 1.25rem 1rem;
+    border-bottom:1px solid var(--border);flex-wrap:wrap;
+  }
+  body.has-results .results-head .logo{font-size:1.75rem;margin:0;cursor:pointer}
+  body.has-results form.search{max-width:640px;flex:1;min-width:260px}
+  body.has-results .topbar{min-height:56px}
+
+  .results{display:none;width:100%;max-width:760px;padding:1.5rem 1.25rem 3rem}
+  body.has-results .results{display:block}
+  .tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+  .tool{
+    display:inline-flex;align-items:center;gap:.45rem;background:var(--chip);border:1px solid transparent;
+    border-radius:999px;padding:.45rem .95rem;min-height:40px;
+  }
+  .tool:hover{border-color:var(--border)}
+  .tool svg{width:18px;height:18px}
+  .status{color:var(--muted);margin:.25rem 0 1rem}
+  ol.easy{list-style:none;padding:0;margin:0}
+  ol.easy li{
+    display:flex;align-items:center;gap:1.1rem;padding:.8rem .75rem;border-radius:14px;
+    font-size:1.35rem;line-height:1.4;
+  }
+  ol.easy li + li{margin-top:.35rem}
+  ol.easy li.speaking{background:var(--hl)}
+  .picto{
+    width:84px;height:84px;flex:none;border-radius:14px;background:#fff;border:1px solid var(--border);
+    display:grid;place-items:center;overflow:hidden;color:#888;font-size:1.6rem;font-weight:700;
+  }
+  .picto img{width:100%;height:100%;object-fit:contain}
+  .pictos{display:flex;gap:.5rem;flex:none}
+  .tools .seg{margin-left:auto}
+  .tools .seg button{padding:.4rem .8rem}
+
+  /* ---------- Cómo funciona (ejemplo de la propuesta) ---------- */
+  .how-link{
+    margin-top:1.4rem;background:transparent;border:0;color:var(--muted);font-size:.95rem;
+    text-decoration:underline;text-underline-offset:3px;padding:.3rem .5rem;
+  }
+  .how-link:hover{color:var(--accent)}
+  .modal{
+    position:fixed;inset:0;z-index:45;background:rgba(15,18,40,.45);display:none;
+    align-items:center;justify-content:center;padding:1rem;
+  }
+  .modal.open{display:flex}
+  .modal-box{
+    position:relative;background:var(--bg);border-radius:24px;width:min(560px,100%);
+    max-height:calc(100vh - 2rem);overflow:auto;padding:2.75rem 1.5rem 1.5rem;
+    box-shadow:0 20px 60px rgba(0,0,0,.25);
+  }
+  .modal-box .close{position:absolute;top:.4rem;right:.4rem}
+  /* Recuadro de ejemplo: mismo diseño que el PDF */
+  .ex-card{border:1px solid var(--border);border-radius:18px;padding:1.25rem 1.4rem 1.4rem;background:var(--box)}
+  .ex-card .lbl{font-size:.95rem;color:var(--muted)}
+  .ex-card blockquote{margin:.35rem 0 .9rem;font-style:italic;color:var(--muted);font-size:1.12rem;line-height:1.45}
+  .ex-card .arrow{color:var(--accent);font-weight:700;margin-bottom:.7rem}
+  ol.ex-lines li{font-size:1.2rem;font-weight:700;padding:0;gap:1rem;border-radius:0}
+  ol.ex-lines li + li{margin-top:.5rem}
+  ol.ex-lines .pictos{gap:.5rem}
+  ol.ex-lines .picto{width:62px;height:62px;border-radius:12px}
+  .ex-try{display:flex;justify-content:center;margin-top:1.25rem}
+  .picto svg{width:72%;height:72%;color:#111}
+  details.orig{margin-top:2rem;color:var(--muted)}
+  details.orig summary{cursor:pointer}
+  details.orig p{white-space:pre-wrap}
+  .note{margin-top:1.5rem;font-size:.85rem;color:var(--muted)}
+
+  /* ---------- Tarjetas ---------- */
+  .cards{
+    position:fixed;inset:0;background:var(--bg);z-index:50;display:none;
+    flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;
+  }
+  .cards.open{display:flex}
+  .card{
+    width:min(560px,100%);border:2px solid var(--border);border-radius:28px;padding:2rem;
+    display:flex;flex-direction:column;align-items:center;gap:1.5rem;text-align:center;
+  }
+  .card .pictos{gap:1rem;justify-content:center}
+  .card .picto{width:min(220px,38vw);height:min(220px,38vw);border-radius:22px}
+  .card p{font-size:1.9rem;line-height:1.3;margin:0}
+  .cards-nav{display:flex;gap:1rem;align-items:center;margin-top:1.5rem}
+  .cards-nav .btn{min-width:120px}
+  .cards .close{position:absolute;top:1rem;right:1rem}
+  .counter{color:var(--muted)}
+
+  /* ---------- Panel accesibilidad ---------- */
+  .panel{
+    position:fixed;top:64px;right:1rem;z-index:40;width:min(340px,calc(100% - 2rem));
+    background:var(--box);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);
+    padding:1rem 1.1rem;display:none;
+  }
+  .panel.open{display:block}
+  .panel h2{font-size:1.05rem;margin:0 0 .75rem}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem 0}
+  .row + .row{border-top:1px solid var(--border)}
+  .seg{display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .seg button{background:transparent;border:0;padding:.3rem .7rem;min-width:40px}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+  .switch{
+    width:48px;height:28px;border-radius:999px;border:1px solid var(--border);background:var(--chip);
+    position:relative;flex:none;
+  }
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:var(--muted);transition:left .15s;
+  }
+  .switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+  .switch[aria-checked="true"]::after{left:23px;background:var(--accent-ink)}
+  input[type=range]{accent-color:var(--accent);width:120px}
+
+  /* ---------- Pie ---------- */
+  footer{background:var(--chip);color:var(--muted);font-size:.85rem}
+  footer .in{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.9rem 1.5rem}
+  footer a{color:inherit}
+  .toast{
+    position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);
+    padding:.7rem 1.1rem;border-radius:10px;display:none;z-index:60;
+  }
+  .toast.show{display:block}
+
+  @media print{
+    .topbar,.results-head,.tools,details.orig,footer,.note,.status{display:none!important}
+    body{background:#fff;color:#000}
+    ol.easy li{break-inside:avoid;font-size:16pt}
+  }
+  /* ---------- Responsive ---------- */
+  @media (max-width:760px){
+      .modal-box{padding:2.6rem .9rem 1.1rem;border-radius:20px}
+    .ex-card{padding:1rem}
+    ol.ex-lines li{font-size:1.05rem;gap:.7rem}
+    ol.ex-lines .picto{width:54px;height:54px}
+      body.has-results .results-head{flex-direction:column;align-items:stretch;gap:.75rem;padding:0 1rem 1rem}
+    body.has-results .results-head .logo{font-size:1.5rem;align-self:center}
+    body.has-results form.search{max-width:none;min-width:0}
+    .results{padding:1.25rem 1rem 2.5rem}
+  }
+  @media (max-width:560px){
+    .topbar{min-height:56px;padding:.5rem .75rem}
+    .a11y-btn{padding:.5rem}
+    .a11y-btn span{display:none}
+    .panel{top:56px;right:.5rem;width:calc(100% - 1rem)}
+    .home{margin-top:9vh}
+    .logo{font-size:clamp(1.9rem,10.5vw,3rem)}
+    .tagline{font-size:.98rem;text-align:center;margin-bottom:1.4rem}
+    .box{border-radius:24px}
+    .box .icon-btn{width:40px;height:40px}
+    .box .icon-btn.cam{display:none}
+    .box textarea{font-size:1rem}
+    body.has-results .box textarea{max-height:4.6em}
+    .tools{display:grid;grid-template-columns:repeat(3,1fr)}
+    .tool{justify-content:center;font-size:.92rem}
+    .tools .seg{grid-column:1 / -1}
+    .actions{gap:.5rem}
+    .actions .btn{flex:1;min-width:0}
+    .examples{line-height:2}
+    .tools{gap:.4rem}
+    .tool{padding:.45rem .5rem}
+    .tools .seg{margin-left:0;width:100%}
+    .tools .seg button{flex:1}
+    ol.easy li{font-size:1.15rem;gap:.8rem;padding:.6rem .25rem}
+    .picto{width:56px;height:56px;border-radius:12px}
+    .pictos{gap:.35rem}
+    .ex-card{padding:1rem}
+    .card{padding:1.25rem;border-radius:22px}
+    .card p{font-size:1.45rem}
+    .cards-nav .btn{min-width:0;flex:1}
+    .cards-nav{width:min(560px,100%)}
+    footer .in{flex-direction:column;align-items:center;text-align:center;gap:.35rem;padding:.8rem 1rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="a11y-btn" id="a11yBtn" aria-expanded="false" aria-controls="panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M9 21l3-6.5 3 6.5"/></svg>
+    <span data-i18n="a11y">Accesibilidad</span>
+  </button>
+</header>
+
+<!-- Panel de accesibilidad -->
+<div class="panel" id="panel" role="dialog" aria-labelledby="panelTitle">
+  <h2 id="panelTitle" data-i18n="a11y">Accesibilidad</h2>
+  <div class="row"><span data-i18n="size">Tamaño de letra</span>
+    <div class="seg" id="sizeSeg">
+      <button data-fs="0" aria-pressed="true">A</button>
+      <button data-fs="1" aria-pressed="false" style="font-size:1.15em">A</button>
+      <button data-fs="2" aria-pressed="false" style="font-size:1.3em">A</button>
+    </div>
+  </div>
+  <div class="row"><span id="lblHc" data-i18n="contrast">Alto contraste</span><button class="switch" role="switch" aria-checked="false" aria-labelledby="lblHc" data-opt="hc"></button></div>
+  <div class="row"><span id="lblDark" data-i18n="dark">Modo oscuro</span><button class="switch" role="switch" aria-checked="false" aria-labelledby="lblDark" data-opt="dark"></button></div>
+  <div class="row"><span id="lblDys" data-i18n="dys">Letra más fácil de leer</span><button class="switch" role="switch" aria-checked="false" aria-labelledby="lblDys" data-opt="dys"></button></div>
+  <div class="row"><label for="rate" data-i18n="speed">Velocidad de la voz</label><input type="range" id="rate" min="0.6" max="1.3" step="0.1" value="0.9"></div>
+</div>
+
+<main>
+  <!-- Cabecera en modo resultados (la caja se mueve acá) -->
+  <div class="results-head" id="resultsHead">
+    <div class="logo" id="logoSmall" role="link" tabindex="0" aria-label="Háblalo Easy Read · Inicio"><span class="wordmark" aria-hidden="true"></span><span class="er" aria-hidden="true">Easy Read</span></div>
+  </div>
+
+  <!-- Inicio -->
+  <section class="home" id="home">
+    <h1 class="logo" aria-label="Háblalo Easy Read"><span class="wordmark" aria-hidden="true"></span><span class="er" aria-hidden="true">Easy Read</span></h1>
+    <p class="tagline" data-i18n="tagline">El buscador de lectura fácil</p>
+
+    <form class="search" id="form" role="search">
+      <div class="box">
+        <div class="plus-wrap">
+          <button type="button" class="icon-btn" id="plusBtn" aria-haspopup="true" aria-expanded="false" data-i18n-label="add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="menu" id="menu" role="menu">
+            <button type="button" role="menuitem" id="uploadBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
+              <span data-i18n="upload">Subir PDF o TXT</span>
+            </button>
+            <button type="button" role="menuitem" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              <span data-i18n="photo">Foto de un papel (próximamente)</span>
+            </button>
+          </div>
+          <input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain" class="sr" tabindex="-1">
+        </div>
+        <label for="q" class="sr" data-i18n="placeholder">Texto</label>
+        <textarea id="q" rows="1" data-i18n-ph="placeholder" placeholder="Pegá un texto, subí un PDF o dictá…"></textarea>
+        <button type="button" class="icon-btn" id="micBtn" data-i18n-label="mic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button type="button" class="icon-btn cam" disabled data-i18n-label="photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </button>
+      </div>
+
+      <div class="actions" id="actions">
+        <button type="submit" class="btn primary" data-i18n="go">Hacerlo fácil</button>
+        <button type="button" class="btn" id="readBtn" data-i18n="read">Leémelo</button>
+      </div>
+    </form>
+
+    <div class="examples" id="examples"></div>
+    <div class="offered" id="offered"></div>
+    <button type="button" class="how-link" id="howBtn" aria-haspopup="dialog"><span data-i18n="how">¿Cómo funciona?</span></button>
+  </section>
+
+
+  <!-- Resultado -->
+  <section class="results" id="results" aria-live="polite">
+    <div class="tools">
+      <button class="tool" id="listenBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <span data-i18n="listen">Escuchar</span>
+      </button>
+      <button class="tool" id="cardsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 6V4h11a2 2 0 0 1 2 2v12h-5"/></svg>
+        <span data-i18n="cards">Tarjetas</span>
+      </button>
+      <button class="tool" id="printBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
+        <span data-i18n="print">Imprimir</span>
+      </button>
+      <div class="seg" id="levelSeg" role="group" data-i18n-label="level">
+        <button data-level="easy" aria-pressed="true" data-i18n="simple">Simple</button>
+        <button data-level="very" aria-pressed="false" data-i18n="verySimple">Muy simple</button>
+      </div>
+    </div>
+    <p class="status" id="status"></p>
+    <ol class="easy" id="list"></ol>
+    <details class="orig"><summary data-i18n="original">Ver texto original</summary><p id="origText"></p></details>
+    <p class="note" data-i18n="demoNote">Demo: los ejemplos están simplificados a mano. La versión final usa IA.</p>
+  </section>
+</main>
+
+  <!-- Cómo funciona: ejemplo ilustrativo de la propuesta (ventana, no cambia el inicio) -->
+<div class="modal" id="howModal" role="dialog" aria-modal="true" data-i18n-label="how">
+  <div class="modal-box">
+    <button type="button" class="icon-btn close" id="howClose" data-i18n-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <!-- Réplica del recuadro "Example" de la propuesta -->
+    <div class="ex-card">
+      <div class="lbl" data-i18n="exampleLbl">Ejemplo</div>
+      <blockquote id="howOrig"></blockquote>
+      <div class="arrow">↓ <span data-i18n="easyLbl">Lectura fácil</span></div>
+      <ol class="easy ex-lines" id="howList"></ol>
+    </div>
+    <div class="ex-try"><button type="button" class="btn primary" id="howTry" data-i18n="tryThis">Probalo con este texto</button></div>
+  </div>
+</div>
+
+<!-- Modo tarjetas -->
+<div class="cards" id="cards" role="dialog" aria-modal="true" aria-label="Tarjetas">
+  <button class="icon-btn close" id="cardsClose" data-i18n-label="close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="card"><div class="pictos" id="cardPicto"></div><p id="cardText"></p></div>
+  <div class="cards-nav">
+    <button class="btn" id="prevCard" data-i18n="prev">Anterior</button>
+    <span class="counter" id="counter"></span>
+    <button class="btn primary" id="nextCard" data-i18n="next">Siguiente</button>
+  </div>
+</div>
+
+<footer>
+  <div class="in">
+    <span data-i18n="attribution">Pictogramas: Sergio Palao para ARASAAC (Gobierno de Aragón), licencia CC BY-NC-SA.</span>
+    <span data-i18n="code">Código abierto · Apache 2.0</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================================
+   Textos de interfaz (es / en / pt)
+   ========================================================================= */
+const I18N = {
+  es: {
+    name:"Español", tagline:"Cualquier texto, en lectura fácil con pictogramas",
+    placeholder:"Pegá un texto, subí un PDF o dictá…", phShort:"Pegá un texto o un PDF", go:"Hacerlo fácil", read:"Leémelo",
+    offered:"Disponible en:", try:"Probá con:", listen:"Escuchar", stop:"Parar", cards:"Tarjetas",
+    print:"Imprimir", a11y:"Accesibilidad", size:"Tamaño de letra", contrast:"Alto contraste",
+    dark:"Modo oscuro", dys:"Letra más fácil de leer", speed:"Velocidad de la voz",
+    add:"Agregar archivo", upload:"Subir PDF o TXT", photo:"Foto de un papel (próximamente)",
+    mic:"Dictar", close:"Cerrar", prev:"Anterior", next:"Siguiente",
+    empty:"Escribí o pegá un texto primero.", loading:"Haciéndolo fácil…",
+    reading:"Leyendo el archivo…", fileErr:"No pude leer ese archivo.", noMic:"Tu navegador no permite dictar.",
+    listening:"Te escucho…", original:"Ver texto original", lines:n=>`${n} frases fáciles`,
+    level:"Nivel de lectura", simple:"Simple", verySimple:"Muy simple",
+    how:"¿Cómo funciona?", howTitle:"Cualquier texto, en lectura fácil con pictogramas",
+    howSub:"La IA simplifica el texto, elige un pictograma para cada idea y lo entrega listo para usar (JSON, HTML o impreso).",
+    exampleLbl:"Ejemplo", easyLbl:"Lectura fácil", tryThis:"Probalo con este texto", soon:"próximamente",
+    f1t:"Nivel de lectura", f1d:"Un control de “simple” a “muy simple”: el mismo texto se adapta a cada lector.",
+    f2t:"Foto a lectura fácil", f2d:"Sacale una foto a un cartel, un formulario o una receta y recibilo en lectura fácil con pictogramas.",
+    f3t:"Lectura guiada en voz alta", f3d:"Lee el texto en voz alta y resalta cada pictograma a medida que avanza.",
+    f4t:"Código abierto, 3 idiomas", f4d:"Español, portugués e inglés. Para escuelas, servicios de salud y servicios públicos de las Américas.",
+    demoNote:"Lectura fácil generada con IA. Revisá siempre la información importante.",
+    aiDown:"La IA no está disponible ahora. Te muestro una versión básica.",
+    attribution:"Pictogramas: Sergio Palao para ARASAAC (Gobierno de Aragón), licencia CC BY-NC-SA.",
+    code:"Código abierto · Apache 2.0"
+  },
+  pt: {
+    name:"Português", tagline:"Qualquer texto, em leitura fácil com pictogramas",
+    placeholder:"Cole um texto, envie um PDF ou dite…", phShort:"Cole um texto ou PDF", go:"Deixar fácil", read:"Leia para mim",
+    offered:"Disponível em:", try:"Experimente:", listen:"Ouvir", stop:"Parar", cards:"Cartões",
+    print:"Imprimir", a11y:"Acessibilidade", size:"Tamanho da letra", contrast:"Alto contraste",
+    dark:"Modo escuro", dys:"Letra mais fácil de ler", speed:"Velocidade da voz",
+    add:"Adicionar arquivo", upload:"Enviar PDF ou TXT", photo:"Foto de um papel (em breve)",
+    mic:"Ditar", close:"Fechar", prev:"Anterior", next:"Próximo",
+    empty:"Escreva ou cole um texto primeiro.", loading:"Deixando fácil…",
+    reading:"Lendo o arquivo…", fileErr:"Não consegui ler esse arquivo.", noMic:"Seu navegador não permite ditar.",
+    listening:"Estou ouvindo…", original:"Ver texto original", lines:n=>`${n} frases fáceis`,
+    level:"Nível de leitura", simple:"Simples", verySimple:"Muito simples",
+    how:"Como funciona?", howTitle:"Qualquer texto, em leitura fácil com pictogramas",
+    howSub:"A IA simplifica o texto, escolhe um pictograma para cada ideia e entrega pronto para usar (JSON, HTML ou impresso).",
+    exampleLbl:"Exemplo", easyLbl:"Leitura fácil", tryThis:"Experimente com este texto", soon:"em breve",
+    f1t:"Nível de leitura", f1d:"Um controle de “simples” a “muito simples”: o mesmo texto se adapta a cada leitor.",
+    f2t:"Foto para leitura fácil", f2d:"Tire uma foto de uma placa, um formulário ou uma receita e receba em leitura fácil com pictogramas.",
+    f3t:"Leitura guiada em voz alta", f3d:"Lê o texto em voz alta e destaca cada pictograma à medida que avança.",
+    f4t:"Código aberto, 3 idiomas", f4d:"Espanhol, português e inglês. Para escolas, saúde e serviços públicos das Américas.",
+    demoNote:"Leitura fácil gerada com IA. Confira sempre as informações importantes.",
+    aiDown:"A IA não está disponível agora. Mostro uma versão básica.",
+    attribution:"Pictogramas: Sergio Palao para ARASAAC (Governo de Aragão), licença CC BY-NC-SA.",
+    code:"Código aberto · Apache 2.0"
+  },
+  en: {
+    name:"English", tagline:"Any text, turned into easy read with pictograms",
+    placeholder:"Paste a text, upload a PDF or dictate…", phShort:"Paste a text or a PDF", go:"Make it easy", read:"Read it to me",
+    offered:"Available in:", try:"Try:", listen:"Listen", stop:"Stop", cards:"Cards",
+    print:"Print", a11y:"Accessibility", size:"Text size", contrast:"High contrast",
+    dark:"Dark mode", dys:"Easier-to-read font", speed:"Voice speed",
+    add:"Add file", upload:"Upload PDF or TXT", photo:"Photo of a paper (coming soon)",
+    mic:"Dictate", close:"Close", prev:"Back", next:"Next",
+    empty:"Type or paste a text first.", loading:"Making it easy…",
+    reading:"Reading the file…", fileErr:"I couldn't read that file.", noMic:"Your browser can't dictate.",
+    listening:"Listening…", original:"See original text", lines:n=>`${n} easy sentences`,
+    level:"Reading level", simple:"Simple", verySimple:"Very simple",
+    how:"How does it work?", howTitle:"Any text, turned into easy read with pictograms",
+    howSub:"AI simplifies the text, matches a pictogram to each idea and delivers it ready to use (JSON, HTML or print).",
+    exampleLbl:"Example", easyLbl:"Easy Read", tryThis:"Try it with this text", soon:"coming soon",
+    f1t:"Adjustable reading level", f1d:"A control from “simple” to “very simple”: the same text adapts to each reader.",
+    f2t:"Photo to easy read", f2d:"Take a picture of a sign, a form or a prescription and get it back in easy read with pictograms.",
+    f3t:"Guided read-aloud", f3d:"Reads the text aloud and highlights each pictogram as it goes.",
+    f4t:"Open source, 3 languages", f4d:"Spanish, Portuguese and English. For schools, health and public services across the Americas.",
+    demoNote:"Easy read generated with AI. Always check important information.",
+    aiDown:"AI is not available right now. Showing a basic version.",
+    attribution:"Pictograms: Sergio Palao for ARASAAC (Government of Aragón), CC BY-NC-SA licence.",
+    code:"Open source · Apache 2.0"
+  }
+};
+const VOICE_LANG = { es:"es-AR", en:"en-US", pt:"pt-BR" };
+
+/* =========================================================================
+   Ejemplos (simplificados a mano para el video).
+   Cada línea: [frase, [palabras para los pictogramas]].
+   easy = nivel "simple" · very = nivel "muy simple".
+   El primero es el ejemplo de la propuesta.
+   ========================================================================= */
+const EXAMPLES = {
+  es: [
+    { label:"Aviso de la escuela",
+      text:"La escuela permanecerá cerrada el lunes debido a trabajos programados de mantenimiento del edificio.",
+      easy:[["No hay escuela el lunes.",["svg:calendar","svg:noschool"]],["Están arreglando el edificio.",["svg:wrench"]]],
+      very:[["Lunes: no hay escuela.",["svg:calendar","svg:noschool"]],["Arreglan la escuela.",["svg:wrench"]]] },
+    { label:"Derechos del niño",
+      text:"La Convención sobre los Derechos del Niño establece que todos los niños, niñas y adolescentes tienen derecho a la educación, a la salud, al juego y a ser escuchados en los asuntos que los afectan, sin discriminación de ningún tipo.",
+      easy:[["Todos los chicos y chicas tienen derechos.",["niño"]],["Tienes derecho a ir a la escuela.",["escuela"]],["Tienes derecho a que cuiden tu salud.",["médico"]],["Tienes derecho a jugar.",["jugar"]],["Tienes derecho a decir lo que piensas.",["hablar"]],["Tus derechos son iguales a los de todos.",["igual"]]],
+      very:[["Tienes derechos.",["niño"]],["Ir a la escuela.",["escuela"]],["Estar sano.",["médico"]],["Jugar.",["jugar"]],["Hablar.",["hablar"]]] },
+    { label:"Aviso de vacunas",
+      text:"Se informa a las familias que el próximo martes se realizará la campaña de vacunación en el establecimiento. Los alumnos deberán presentar la libreta sanitaria firmada por un adulto responsable.",
+      easy:[["El martes hay vacunas en la escuela.",["martes","vacuna"]],["Trae tu libreta de salud.",["libreta"]],["Un adulto de tu familia tiene que firmarla.",["firmar"]],["Las vacunas te cuidan de enfermedades.",["salud"]]],
+      very:[["Martes: vacunas.",["martes","vacuna"]],["Trae tu libreta.",["libreta"]],["Un adulto la firma.",["firmar"]]] }
+  ],
+  pt: [
+    { label:"Aviso da escola",
+      text:"A escola ficará fechada na segunda-feira devido a obras programadas de manutenção do prédio.",
+      easy:[["Não tem escola na segunda.",["svg:calendar","svg:noschool"]],["Estão consertando o prédio.",["svg:wrench"]]],
+      very:[["Segunda: sem escola.",["svg:calendar","svg:noschool"]],["Consertam a escola.",["svg:wrench"]]] },
+    { label:"Direitos da criança",
+      text:"A Convenção sobre os Direitos da Criança estabelece que todas as crianças e adolescentes têm direito à educação, à saúde, ao brincar e a serem ouvidos nos assuntos que os afetam, sem discriminação de nenhum tipo.",
+      easy:[["Todas as crianças têm direitos.",["criança"]],["Você tem direito de ir à escola.",["escola"]],["Você tem direito à saúde.",["médico"]],["Você tem direito de brincar.",["brincar"]],["Você tem direito de dizer o que pensa.",["falar"]],["Seus direitos são iguais aos de todos.",["igual"]]],
+      very:[["Você tem direitos.",["criança"]],["Ir à escola.",["escola"]],["Ter saúde.",["médico"]],["Brincar.",["brincar"]],["Falar.",["falar"]]] },
+    { label:"Aviso de vacinas",
+      text:"Informamos às famílias que na próxima terça-feira será realizada a campanha de vacinação na escola. Os alunos deverão apresentar a caderneta de saúde assinada por um adulto responsável.",
+      easy:[["Na terça tem vacina na escola.",["terça-feira","vacina"]],["Traga sua caderneta de saúde.",["caderno"]],["Um adulto da família precisa assinar.",["assinar"]],["As vacinas protegem você de doenças.",["saúde"]]],
+      very:[["Terça: vacinas.",["terça-feira","vacina"]],["Traga a caderneta.",["caderno"]],["Um adulto assina.",["assinar"]]] }
+  ],
+  en: [
+    { label:"School notice",
+      text:"The school will remain closed on Monday due to scheduled building maintenance works.",
+      easy:[["No school on Monday.",["svg:calendar","svg:noschool"]],["They are fixing the building.",["svg:wrench"]]],
+      very:[["Monday: no school.",["svg:calendar","svg:noschool"]],["Fixing the school.",["svg:wrench"]]] },
+    { label:"Children's rights",
+      text:"The Convention on the Rights of the Child establishes that all children and adolescents have the right to education, health, play and to be heard in matters affecting them, without discrimination of any kind.",
+      easy:[["All children have rights.",["child"]],["You have the right to go to school.",["school"]],["You have the right to be healthy.",["doctor"]],["You have the right to play.",["play"]],["You have the right to say what you think.",["speak"]],["Your rights are the same as everyone's.",["equal"]]],
+      very:[["You have rights.",["child"]],["Go to school.",["school"]],["Be healthy.",["doctor"]],["Play.",["play"]],["Speak.",["speak"]]] },
+    { label:"Vaccine notice",
+      text:"Families are informed that the vaccination campaign will take place at the school next Tuesday. Students must bring their health record signed by a responsible adult.",
+      easy:[["On Tuesday there are vaccines at school.",["Tuesday","vaccine"]],["Bring your health booklet.",["notebook"]],["An adult in your family must sign it.",["sign"]],["Vaccines protect you from illness.",["health"]]],
+      very:[["Tuesday: vaccines.",["Tuesday","vaccine"]],["Bring your booklet.",["notebook"]],["An adult signs it.",["sign"]]] }
+  ]
+};
+
+/* =========================================================================
+   Estado + utilidades
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+const state = {
+  lang: "es", level: "easy", lines: [], speaking: false, card: 0,
+  prefs: { fs:0, hc:false, dark:false, dys:false, rate:0.9 }
+};
+const t = k => I18N[state.lang][k];
+function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2600); }
+
+/* =========================================================================
+   Idioma
+   ========================================================================= */
+function setLang(lang){
+  state.lang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v=t(el.dataset.i18n); if(typeof v==="string") el.textContent=v; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = innerWidth < 560 ? t("phShort") : t(el.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-label]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nLabel)); el.title = t(el.dataset.i18nLabel); });
+  $("#examples").innerHTML = `${t("try")} ` + EXAMPLES[lang].map((e,i)=>`<button type="button" data-ex="${i}">${e.label}</button>`).join(" · ");
+  $("#offered").innerHTML = `${t("offered")} ` + Object.keys(I18N).filter(l=>l!==lang).map(l=>`<button type="button" data-lang="${l}" lang="${l}">${I18N[l].name}</button>`).join(" · ");
+  renderHow();
+  if (document.body.classList.contains("has-results")) {
+    const ex = findExample($("#q").value);
+    if (ex) { const i = EXAMPLES[ex.lang].indexOf(ex.ex); $("#q").value = EXAMPLES[lang][i].text; autoGrow(); run(false); }
+    else if (state.lines.length) $("#status").textContent = t("lines")(state.lines.length);
+  }
+  savePrefs();
+}
+document.addEventListener("click", e => {
+  const l = e.target.closest("[data-lang]"); if (l) setLang(l.dataset.lang);
+  const x = e.target.closest("[data-ex]"); if (x){ const ex=EXAMPLES[state.lang][+x.dataset.ex]; $("#q").value=ex.text; autoGrow(); run(false); }
+});
+
+/* ---------- "¿Cómo funciona?": el ejemplo de la propuesta ---------- */
+function renderHow(){
+  const ex = EXAMPLES[state.lang][0];
+  $("#howOrig").textContent = `“${ex.text}”`;
+  const list = $("#howList"); list.innerHTML = "";
+  ex.easy.forEach(([text, keywords]) => list.appendChild(lineItem({ text, keywords })));
+}
+const howModal = $("#howModal");
+function openHow(){ howModal.classList.add("open"); $("#howClose").focus(); }
+function closeHow(){ howModal.classList.remove("open"); $("#howBtn").focus(); }
+$("#howBtn").addEventListener("click", openHow);
+$("#howClose").addEventListener("click", closeHow);
+howModal.addEventListener("click", e => { if (e.target === howModal) closeHow(); });
+$("#howTry").addEventListener("click", () => {
+  howModal.classList.remove("open");
+  $("#q").value = EXAMPLES[state.lang][0].text; autoGrow(); run(false);
+});
+
+/* =========================================================================
+   Simplificación con IA (Cloudflare Worker, ver /worker y DEPLOY.md)
+   ========================================================================= */
+const CONFIG = {
+  // Publicada con el worker (recomendado): usa su propia API, no hay que tocar nada.
+  // Si la página se publica en otro lado, poner la URL completa del worker, por ejemplo:
+  // "https://otro-worker.TU-CUENTA.workers.dev/api/simplify"
+  API_URL: /^https?:$/.test(location.protocol) ? "/api/simplify" : "",
+  TIMEOUT_MS: 25000
+};
+// Para probar sin editar el archivo: index.html?api=https://.../api/simplify
+try { const q = new URLSearchParams(location.search).get("api"); if (q) CONFIG.API_URL = q; } catch(e) {}
+
+const aiCache = new Map();
+async function simplifyWithAI(text, lang, level){
+  const key = lang + "|" + level + "|" + text;
+  if (aiCache.has(key)) return aiCache.get(key);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
+  try {
+    const r = await fetch(CONFIG.API_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, lang, level }), signal: ctrl.signal
+    });
+    if (!r.ok) throw new Error("api " + r.status);
+    const d = await r.json();
+    const lines = (d.lines || []).filter(l => l && l.text).map(l => ({ text: l.text, keywords: l.keywords || [] }));
+    if (!lines.length) throw new Error("empty");
+    aiCache.set(key, lines);
+    return lines;
+  } finally { clearTimeout(timer); }
+}
+const STOP = {
+  es:"el la los las un una unos unas de del al a en y o que se por para con sin su sus es son ser fue han hay como más muy este esta estos estas ese esa lo le les nos mi tu yo él ella ellos todo todos todas cada sobre entre cuando donde también pero porque deberán deberá será serán".split(" "),
+  en:"the a an of to in and or that is are was were be by for with without its their this these those it as at on from all each about between when where also but because must will can have has".split(" "),
+  pt:"o a os as um uma de do da dos das ao em no na nos nas e ou que se por para com sem seu sua seus suas é são ser foi há como mais muito este esta isso todo todos todas cada sobre entre quando onde também mas porque deverão será serão".split(" ")
+};
+function findExample(text){
+  for (const lang of Object.keys(EXAMPLES)) {
+    const ex = EXAMPLES[lang].find(e => e.text.trim() === text.trim());
+    if (ex) return { lang, ex };
+  }
+  return null;
+}
+async function simplify(text, lang, level){
+  const found = findExample(text);
+  if (found) return found.ex[level].map(([text, keywords]) => ({ text, keywords }));
+  if (CONFIG.API_URL) {
+    try { return await simplifyWithAI(text, lang, level); }
+    catch (e) { toast(t("aiDown")); }
+  }
+  // Respaldo sin IA: corta frases largas, una idea por línea.
+  const max = level === "very" ? 8 : 14;
+  const parts = text.replace(/\s+/g," ").split(/(?<=[.!?;:])\s+/).flatMap(s => {
+    const w = s.split(" "); if (w.length <= max) return [s];
+    return s.split(/,\s+|\s+(?:y|e|and|que|which|porque|because)\s+/i);
+  }).map(s => s.trim().replace(/[,;:.]$/,"")).filter(s => s.split(" ").length > 1)
+    .map(s => level === "very" ? s.split(" ").slice(0, max).join(" ") : s);
+  return parts.map(s => {
+    s = s.charAt(0).toUpperCase() + s.slice(1); if (!/[.!?]$/.test(s)) s += ".";
+    const words = s.toLowerCase().replace(/[^\p{L}\s]/gu,"").split(" ").slice(0,10)
+      .filter(w => w.length > 3 && !STOP[lang].includes(w));
+    const keyword = words.sort((a,b)=>b.length-a.length)[0] || "";
+    return { text:s, keywords:[keyword] };
+  });
+}
+
+/* =========================================================================
+   Pictogramas ARASAAC (se piden en vivo; no se guardan en el repo)
+   ========================================================================= */
+const pictoCache = new Map();
+async function pictoUrl(keyword, lang){
+  if (!keyword) return null;
+  const key = lang + ":" + keyword;
+  if (pictoCache.has(key)) return pictoCache.get(key);
+  let url = null;
+  for (const mode of ["bestsearch","search"]) {
+    try {
+      const r = await fetch(`https://api.arasaac.org/v1/pictograms/${lang}/${mode}/${encodeURIComponent(keyword)}`);
+      if (r.ok) { const d = await r.json(); if (d && d[0]) { const id=d[0]._id; url=`https://static.arasaac.org/pictograms/${id}/${id}_300.png`; break; } }
+    } catch(e) {}
+  }
+  pictoCache.set(key, url);
+  return url;
+}
+/* Íconos propios del ejemplo de la propuesta (iguales al PDF). */
+const DAY = { es:"LUN", pt:"SEG", en:"MON" };
+const ICONS = {
+  calendar: () => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 18h36M15 4v9M33 4v9"/><text x="24" y="36" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="11" fill="currentColor" stroke="none">${DAY[state.lang]}</text></svg>`,
+  noschool: () => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22L24 10l19 12M11 19v22M37 19v22M4 42h40"/><path d="M20 42V30h8v12M24 30v12"/><path d="M13 5l25 37" stroke="#E5483D"/></svg>`,
+  wrench: () => `<svg viewBox="0 0 24 24" fill="currentColor"><g transform="translate(24 0) scale(-1 1)"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></g></svg>`
+};
+function fillPicto(el, keyword, fallback){
+  if (keyword && keyword.startsWith("svg:")) { el.innerHTML = ICONS[keyword.slice(4)](); return; }
+  el.textContent = (keyword || fallback || "?").charAt(0).toUpperCase();
+  pictoUrl(keyword, state.lang).then(u => {
+    if (!u) return;
+    const img = new Image(); img.alt = keyword; img.src = u;
+    img.onload = () => { el.textContent=""; el.appendChild(img); };
+  });
+}
+function renderPictos(box, line){
+  box.innerHTML = "";
+  (line.keywords && line.keywords.length ? line.keywords : [""]).forEach(k => {
+    const p = document.createElement("div"); p.className = "picto";
+    box.appendChild(p); fillPicto(p, k, line.text);
+  });
+}
+function lineItem(line){
+  const li = document.createElement("li");
+  const box = document.createElement("div"); box.className = "pictos"; box.setAttribute("aria-hidden","true");
+  const s = document.createElement("span"); s.textContent = line.text;
+  li.append(box, s); renderPictos(box, line);
+  return li;
+}
+
+/* =========================================================================
+   Flujo principal
+   ========================================================================= */
+async function run(speak){
+  const text = $("#q").value.trim();
+  if (!text) { toast(t("empty")); $("#q").focus(); return; }
+  stopSpeaking();
+  document.body.classList.add("has-results");
+  $("#resultsHead").appendChild($("#form"));
+  $("#actions").style.display = "none";
+  $("#status").textContent = t("loading");
+  $("#list").innerHTML = "";
+  $("#origText").textContent = text;
+  state.lines = await simplify(text, state.lang, state.level);
+  $("#status").textContent = t("lines")(state.lines.length);
+  state.lines.forEach(line => $("#list").appendChild(lineItem(line)));
+  window.scrollTo({ top:0 });
+  if (speak) speakAll();
+}
+document.querySelectorAll("#levelSeg button").forEach(b => b.addEventListener("click", () => {
+  state.level = b.dataset.level;
+  document.querySelectorAll("#levelSeg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  run(false);
+}));
+function goHome(){
+  stopSpeaking();
+  document.body.classList.remove("has-results");
+  $("#home").insertBefore($("#form"), $("#examples"));
+  $("#actions").style.display = "";
+  $("#q").focus();
+}
+$("#form").addEventListener("submit", e => { e.preventDefault(); run(false); });
+$("#readBtn").addEventListener("click", () => run(true));
+$("#logoSmall").addEventListener("click", goHome);
+$("#logoSmall").addEventListener("keydown", e => { if (e.key==="Enter") goHome(); });
+
+const q = $("#q");
+function autoGrow(){ q.style.height="auto"; q.style.height = q.scrollHeight + "px"; }
+q.addEventListener("input", autoGrow);
+q.addEventListener("keydown", e => { if (e.key==="Enter" && !e.shiftKey){ e.preventDefault(); run(false); } });
+
+/* =========================================================================
+   Menú "+" y subir archivo (PDF con pdf.js, cargado solo cuando hace falta)
+   ========================================================================= */
+const menu = $("#menu"), plus = $("#plusBtn");
+plus.addEventListener("click", () => { const o = menu.classList.toggle("open"); plus.setAttribute("aria-expanded", o); });
+document.addEventListener("click", e => { if (!e.target.closest(".plus-wrap")) { menu.classList.remove("open"); plus.setAttribute("aria-expanded", false); } });
+$("#uploadBtn").addEventListener("click", () => { menu.classList.remove("open"); $("#file").click(); });
+
+function loadScript(src){ return new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
+async function readPdf(file){
+  if (!window.pdfjsLib) {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  let out = "";
+  for (let i = 1; i <= Math.min(pdf.numPages, 20); i++) {
+    const c = await (await pdf.getPage(i)).getTextContent();
+    out += c.items.map(it => it.str).join(" ") + "\n";
+  }
+  return out;
+}
+$("#file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  toast(t("reading"));
+  try {
+    const text = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) ? await readPdf(f) : await f.text();
+    q.value = text.trim(); autoGrow(); run(false);
+  } catch(err) { toast(t("fileErr")); }
+  e.target.value = "";
+});
+
+/* =========================================================================
+   Dictado (micrófono)
+   ========================================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+$("#micBtn").addEventListener("click", () => {
+  if (!SR) { toast(t("noMic")); return; }
+  const rec = new SR(); rec.lang = VOICE_LANG[state.lang]; rec.interimResults = false;
+  rec.onresult = ev => { q.value = (q.value + " " + ev.results[0][0].transcript).trim(); autoGrow(); };
+  toast(t("listening")); rec.start();
+});
+
+/* =========================================================================
+   Lectura en voz alta con resaltado
+   ========================================================================= */
+function stopSpeaking(){
+  speechSynthesis.cancel(); state.speaking = false;
+  document.querySelectorAll("#list li").forEach(li => li.classList.remove("speaking"));
+  $("#listenBtn span").textContent = t("listen");
+}
+function speakAll(){
+  if (!("speechSynthesis" in window) || !state.lines.length) return;
+  stopSpeaking(); state.speaking = true; $("#listenBtn span").textContent = t("stop");
+  const items = [...document.querySelectorAll("#list li")];
+  state.lines.forEach((line, i) => {
+    const u = new SpeechSynthesisUtterance(line.text);
+    u.lang = VOICE_LANG[state.lang]; u.rate = state.prefs.rate;
+    u.onstart = () => { items.forEach(li=>li.classList.remove("speaking")); items[i]?.classList.add("speaking"); items[i]?.scrollIntoView({block:"nearest",behavior:"smooth"}); };
+    if (i === state.lines.length - 1) u.onend = stopSpeaking;
+    speechSynthesis.speak(u);
+  });
+}
+$("#listenBtn").addEventListener("click", () => state.speaking ? stopSpeaking() : speakAll());
+
+/* =========================================================================
+   Tarjetas
+   ========================================================================= */
+function showCard(i){
+  state.card = Math.max(0, Math.min(i, state.lines.length - 1));
+  const line = state.lines[state.card];
+  $("#cardText").textContent = line.text;
+  renderPictos($("#cardPicto"), line);
+  $("#counter").textContent = `${state.card + 1} / ${state.lines.length}`;
+  if ("speechSynthesis" in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(line.text); u.lang=VOICE_LANG[state.lang]; u.rate=state.prefs.rate; speechSynthesis.speak(u); }
+}
+$("#cardsBtn").addEventListener("click", () => { if(!state.lines.length) return; stopSpeaking(); $("#cards").classList.add("open"); showCard(0); $("#nextCard").focus(); });
+$("#prevCard").addEventListener("click", () => showCard(state.card - 1));
+$("#nextCard").addEventListener("click", () => showCard(state.card + 1));
+$("#cardsClose").addEventListener("click", () => { speechSynthesis.cancel(); $("#cards").classList.remove("open"); $("#cardsBtn").focus(); });
+document.addEventListener("keydown", e => {
+  if (!$("#cards").classList.contains("open")) {
+    if (e.key==="Escape") { closePanel(); if (howModal.classList.contains("open")) closeHow(); }
+    return;
+  }
+  if (e.key==="ArrowRight") showCard(state.card + 1);
+  if (e.key==="ArrowLeft") showCard(state.card - 1);
+  if (e.key==="Escape") $("#cardsClose").click();
+});
+
+$("#printBtn").addEventListener("click", () => window.print());
+
+/* =========================================================================
+   Accesibilidad (se guarda en el navegador de cada usuario)
+   ========================================================================= */
+const panel = $("#panel"), a11yBtn = $("#a11yBtn");
+function closePanel(){ panel.classList.remove("open"); a11yBtn.setAttribute("aria-expanded", false); }
+a11yBtn.addEventListener("click", () => { const o = panel.classList.toggle("open"); a11yBtn.setAttribute("aria-expanded", o); });
+document.addEventListener("click", e => { if (!e.target.closest("#panel") && !e.target.closest("#a11yBtn")) closePanel(); });
+
+function applyPrefs(){
+  const b = document.body, p = state.prefs;
+  b.classList.remove("fs-1","fs-2"); if (p.fs) b.classList.add("fs-" + p.fs);
+  ["hc","dark","dys"].forEach(k => b.classList.toggle(k, p[k]));
+  document.querySelectorAll("#sizeSeg button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.fs === p.fs));
+  document.querySelectorAll(".switch").forEach(s => s.setAttribute("aria-checked", !!p[s.dataset.opt]));
+  $("#rate").value = p.rate;
+}
+function savePrefs(){ try { localStorage.setItem("her-prefs", JSON.stringify({ ...state.prefs, lang: state.lang })); } catch(e){} }
+document.querySelectorAll("#sizeSeg button").forEach(x => x.addEventListener("click", () => { state.prefs.fs = +x.dataset.fs; applyPrefs(); savePrefs(); }));
+document.querySelectorAll(".switch").forEach(s => s.addEventListener("click", () => { const k=s.dataset.opt; state.prefs[k] = !state.prefs[k]; applyPrefs(); savePrefs(); }));
+$("#rate").addEventListener("input", e => { state.prefs.rate = +e.target.value; savePrefs(); });
+
+/* =========================================================================
+   Inicio
+   ========================================================================= */
+addEventListener("resize", () => { const el=$("#q"); el.placeholder = innerWidth < 560 ? t("phShort") : t("placeholder"); });
+(function init(){
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("her-prefs") || "{}"); } catch(e){}
+  Object.assign(state.prefs, saved);
+  const browser = (navigator.language || "es").slice(0,2);
+  const lang = saved.lang || (I18N[browser] ? browser : "es");
+  applyPrefs(); setLang(lang); q.focus();
+})();
+</script>
+</body>
+</html>
