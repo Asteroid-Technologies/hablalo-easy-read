@@ -4,3 +4,4 @@ pnpm-lock.yaml
 **/coverage/
 .wrangler/
 /README.md
+apps/api/worker-configuration.d.ts

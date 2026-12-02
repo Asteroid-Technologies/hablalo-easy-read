@@ -5,20 +5,25 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 const UI_ONLY = "packages/core must stay UI-agnostic.";
-const RUNTIME_ONLY = "packages/core/src must run in any JS runtime, not only Node.";
+const RUNTIME_ONLY = "This code must run in any JS runtime, not only Node.";
+const SERVER_ONLY = "apps/api runs in Cloudflare Workers, not in a browser.";
 
-const UI_GLOBALS = ["document", "window", "localStorage"].map((name) => ({
-  name,
-  message: UI_ONLY,
-}));
+const restrict = (names, message) => names.map((name) => ({ name, message }));
+const UI_NAMES = ["document", "window", "localStorage"];
+const NODE_NAMES = ["process", "Buffer", "require", "__dirname", "__filename"];
 
-const NODE_GLOBALS = ["process", "Buffer", "require", "__dirname", "__filename"].map((name) => ({
-  name,
-  message: RUNTIME_ONLY,
-}));
+const UI_GLOBALS = restrict(UI_NAMES, UI_ONLY);
+const NODE_GLOBALS = restrict(NODE_NAMES, RUNTIME_ONLY);
 
 export default defineConfig(
-  globalIgnores(["prototype/**", "**/dist/**", "**/coverage/**", "**/.wrangler/**", ".claude/**"]),
+  globalIgnores([
+    "prototype/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/.wrangler/**",
+    ".claude/**",
+    "apps/api/worker-configuration.d.ts",
+  ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
@@ -26,7 +31,7 @@ export default defineConfig(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ["packages/core/vitest.config.ts"],
+          allowDefaultProject: ["packages/core/vitest.config.ts", "apps/api/vitest.config.ts"],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -79,6 +84,17 @@ export default defineConfig(
     files: ["packages/core/src/**"],
     rules: {
       "no-restricted-globals": ["error", ...UI_GLOBALS, ...NODE_GLOBALS],
+    },
+  },
+  {
+    files: ["apps/api/src/**"],
+    rules: {
+      "no-console": "error",
+      "no-restricted-globals": [
+        "error",
+        ...restrict(UI_NAMES, SERVER_ONLY),
+        ...restrict(NODE_NAMES, RUNTIME_ONLY),
+      ],
     },
   },
   prettier,

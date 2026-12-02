@@ -3,5 +3,26 @@
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:local": "wrangler dev --local",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "test": "vitest run",
+    "cf-typegen": "wrangler types",
+    "capture:ai": "node scripts/capture-ai-fixtures.mjs"
+  },
+  "dependencies": {
+    "@hablalo/easy-read": "workspace:*",
+    "hono": "4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.1",
+    "@types/node": "24.19.4",
+    "jsonc-parser": "3.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.169.1"
+  }
 }

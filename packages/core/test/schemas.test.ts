@@ -118,4 +118,21 @@ describe("truncateText", () => {
     expect(truncateText(long)).toBe("a".repeat(MAX_CHARS));
     expect(truncateText("  hola  ")).toBe("hola");
   });
+
+  it("never splits an emoji at the MAX_CHARS border", () => {
+    const result = truncateText(`${"a".repeat(MAX_CHARS - 1)}😀`);
+    expect(result.length).toBeLessThanOrEqual(MAX_CHARS);
+    expect(result).toBe("a".repeat(MAX_CHARS - 1));
+    expect(() => encodeURIComponent(result)).not.toThrow();
+  });
+
+  it("keeps a whole emoji that fits before MAX_CHARS", () => {
+    const text = `${"a".repeat(MAX_CHARS - 2)}😀b`;
+    expect(truncateText(text)).toBe(`${"a".repeat(MAX_CHARS - 2)}😀`);
+  });
+
+  it("keeps plain text at the border unchanged", () => {
+    expect(truncateText("e".repeat(MAX_CHARS))).toBe("e".repeat(MAX_CHARS));
+    expect(truncateText("e".repeat(MAX_CHARS + 1))).toBe("e".repeat(MAX_CHARS));
+  });
 });

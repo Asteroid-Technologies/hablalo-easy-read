@@ -25,6 +25,11 @@ export const ATTRIBUTION = {
   en: "Pictograms: Sergio Palao for ARASAAC (Government of Aragón), CC BY-NC-SA licence.",
 } as const satisfies Record<Lang, string>;
 
+function isHighSurrogate(codeUnit: number): boolean {
+  return codeUnit >= 0xd800 && codeUnit <= 0xdbff;
+}
+
 export function truncateText(text: string): string {
-  return text.trim().slice(0, MAX_CHARS);
+  const cut = text.trim().slice(0, MAX_CHARS);
+  return isHighSurrogate(cut.charCodeAt(cut.length - 1)) ? cut.slice(0, -1) : cut;
 }
