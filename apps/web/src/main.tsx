@@ -5,6 +5,7 @@ import "@fontsource/lexend/600.css";
 import "@fontsource/montserrat/latin-500.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/controls.css";
 import faviconUrl from "@brand/hablalo-favicon.png";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

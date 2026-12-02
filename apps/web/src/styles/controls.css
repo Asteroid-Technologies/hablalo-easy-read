@@ -1,0 +1,85 @@
+.icon-btn {
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.icon-btn:hover {
+  background: var(--chip);
+}
+
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-btn[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn {
+  background: var(--chip);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.65rem 1.2rem;
+  font-size: 1rem;
+  min-height: 44px;
+}
+
+.btn:hover {
+  border-color: var(--border);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+body.hc .btn:not(.primary) {
+  border-color: var(--border);
+}
+
+.seg {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.seg button {
+  background: transparent;
+  border: 0;
+  padding: 0.3rem 0.7rem;
+  min-width: 40px;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.seg button:focus-visible {
+  outline-offset: -3px;
+}
+
+.seg button[aria-pressed="true"]:focus-visible {
+  outline-color: var(--accent-ink);
+}
+
+@media (forced-colors: active) {
+  .seg button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

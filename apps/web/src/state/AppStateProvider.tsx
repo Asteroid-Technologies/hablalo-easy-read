@@ -1,15 +1,24 @@
 import { useEffect, useReducer, type ReactNode } from "react";
 import { useLanguage } from "../hooks/useLanguage";
 import { applyPrefs, savePrefs, type Prefs } from "../lib/prefs";
+import type { Simplifier } from "../lib/simplify";
+import { appSimplifier } from "../lib/simplifyService";
 import { AppDispatchContext, AppStateContext } from "./appContext";
 import { appReducer, applyView, createInitialState } from "./appState";
+import { RunProvider } from "./RunProvider";
+import { ToastProvider } from "./ToastProvider";
 
 interface AppStateProviderProps {
   readonly initialPrefs: Prefs;
+  readonly simplifier?: Simplifier;
   readonly children: ReactNode;
 }
 
-export function AppStateProvider({ initialPrefs, children }: AppStateProviderProps) {
+export function AppStateProvider({
+  initialPrefs,
+  simplifier = appSimplifier,
+  children,
+}: AppStateProviderProps) {
   const [state, dispatch] = useReducer(appReducer, initialPrefs, createInitialState);
   const { lang } = useLanguage();
 
@@ -27,7 +36,11 @@ export function AppStateProvider({ initialPrefs, children }: AppStateProviderPro
 
   return (
     <AppStateContext value={state}>
-      <AppDispatchContext value={dispatch}>{children}</AppDispatchContext>
+      <AppDispatchContext value={dispatch}>
+        <ToastProvider>
+          <RunProvider simplifier={simplifier}>{children}</RunProvider>
+        </ToastProvider>
+      </AppDispatchContext>
     </AppStateContext>
   );
 }

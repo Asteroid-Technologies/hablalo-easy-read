@@ -48,5 +48,7 @@
   "sizeNormal": "Tamanho normal",
   "sizeLarge": "Tamanho grande",
   "sizeXLarge": "Tamanho muito grande",
-  "title": "Leitura fácil com pictogramas"
+  "title": "Leitura fácil com pictogramas",
+  "calendarDay": "SEG",
+  "lines_zero": "{{count}} frases fáceis"
 }

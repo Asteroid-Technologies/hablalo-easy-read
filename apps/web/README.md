@@ -16,6 +16,34 @@ pnpm --filter @hablalo/web test       # Vitest + Testing Library (jsdom)
 
 The dev server forwards `/api` to `http://127.0.0.1:8787`, where `wrangler dev` runs `apps/api`.
 
+## The simplify API
+
+The page sends `POST` requests with `{ text, lang, level }` to the simplify API.
+The text is cut to 6000 characters before sending (`truncateText` from the toolkit).
+Correct answers are kept in memory, so the same text, language and level is asked only once.
+
+| Setting                                      | Result                                                                                    |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `VITE_API_URL` not set                       | uses `/api/simplify` on the same site (default)                                           |
+| `VITE_API_URL=https://…/api/simplify`        | uses that URL (fixed at build time)                                                       |
+| `VITE_API_URL=` (empty)                      | no AI: the page always shows the basic version, without a warning                         |
+| `?api=https://…/api/simplify` in the address | development only (`pnpm dev`): uses that URL for this visit; ignored in production builds |
+
+The page never breaks when the AI is not available:
+
+- The text of a manual example (any language, extra spaces ignored) shows its hand-made lines and never calls the API.
+- If the API fails (any error status, network error, invalid answer, no lines or 25 seconds without answer),
+  the page shows a short warning and the basic version made by `basicSimplify`.
+
+### Try it without the API
+
+```bash
+pnpm --filter @hablalo/web dev                       # no wrangler: the proxy fails, you see the warning and the basic version
+VITE_API_URL= pnpm --filter @hablalo/web dev         # no API at all: basic version, no warning, no request
+```
+
+You can also put `VITE_API_URL=` in `apps/web/.env.local`.
+
 ## Notes
 
 - Interface texts live in `src/locales/{es,pt,en}.json` (i18next). All three files have the same keys.

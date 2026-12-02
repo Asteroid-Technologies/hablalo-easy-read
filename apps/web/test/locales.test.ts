@@ -24,6 +24,8 @@ const PLURAL_PROTOTYPE_KEY = "lines";
 const NEW_KEYS = [
   "lines_one",
   "lines_other",
+  "lines_zero",
+  "calendarDay",
   "home",
   "sizeNormal",
   "sizeLarge",
@@ -72,6 +74,21 @@ describe("locales", () => {
     expect(i18n.t("lines", { count: 4 })).toBe("4 frases fáciles");
     expect(i18n.t("lines", { count: 1, lng: "en" })).toBe("1 easy sentence");
     expect(i18n.t("lines", { count: 3, lng: "pt" })).toBe("3 frases fáceis");
+  });
+
+  it("keep the prototype plural for zero sentences in every language", () => {
+    const i18n = createI18n("es");
+    expect(i18n.t("lines", { count: 0 })).toBe("0 frases fáciles");
+    expect(i18n.t("lines", { count: 0, lng: "pt" })).toBe("0 frases fáceis");
+    expect(i18n.t("lines", { count: 0, lng: "en" })).toBe("0 easy sentences");
+  });
+
+  it("translate the calendar day used by the school example icon", () => {
+    expect(SUPPORTED_LANGS.map((lang) => localeOf(lang).calendarDay)).toEqual([
+      "LUN",
+      "SEG",
+      "MON",
+    ]);
   });
 
   describe.skipIf(!existsSync(PROTOTYPE_HTML))("match the prototype I18N object", () => {

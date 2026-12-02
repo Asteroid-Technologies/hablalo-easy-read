@@ -11,13 +11,65 @@ import { renderApp } from "./renderApp";
 describe("appReducer", () => {
   const initial = createInitialState(DEFAULT_PREFS);
 
-  it("starts on the home view with the easy level and the panel closed", () => {
+  it("starts on the home view with the easy level, the panel closed and no result", () => {
     expect(initial).toEqual({
       view: "home",
       level: "easy",
       prefs: DEFAULT_PREFS,
       panelOpen: false,
+      query: "",
+      result: null,
+      status: "idle",
+      runId: 0,
     });
+  });
+
+  it("keeps the query text", () => {
+    expect(appReducer(initial, { type: "setQuery", query: "Hola" }).query).toBe("Hola");
+  });
+
+  it("starts a run on the results view with an empty list and the original text", () => {
+    const started = appReducer(
+      { ...initial, level: "very" },
+      { type: "runStarted", runId: 3, original: "Texto", lang: "pt" },
+    );
+    expect(started).toMatchObject({
+      view: "results",
+      status: "loading",
+      runId: 3,
+      level: "very",
+      result: { lines: [], original: "Texto", lang: "pt" },
+    });
+  });
+
+  it("finishes only the latest run and keeps the language of the lines", () => {
+    const lines = [{ text: "Hola.", keywords: ["hola"] }];
+    const started = appReducer(initial, {
+      type: "runStarted",
+      runId: 2,
+      original: "x",
+      lang: "en",
+    });
+    const stale = appReducer(started, { type: "runFinished", runId: 1, lines, lang: "en" });
+    expect(stale).toBe(started);
+    const done = appReducer(started, { type: "runFinished", runId: 2, lines, lang: "es" });
+    expect(done.status).toBe("done");
+    expect(done.result).toEqual({ lines, original: "x", lang: "es" });
+  });
+
+  it("ignores a finished run when nothing was started", () => {
+    const lines = [{ text: "Hola.", keywords: [] }];
+    expect(appReducer(initial, { type: "runFinished", runId: 0, lines, lang: "es" })).toBe(initial);
+  });
+
+  it("goes back home keeping the query, the result and the level", () => {
+    const started = appReducer(
+      { ...initial, query: "Texto", level: "very" },
+      { type: "runStarted", runId: 1, original: "Texto", lang: "es" },
+    );
+    const home = appReducer(started, { type: "setView", view: "home" });
+    expect(home).toMatchObject({ view: "home", query: "Texto", level: "very" });
+    expect(home.result).toBe(started.result);
   });
 
   it("handles every action without mutating the previous state", () => {

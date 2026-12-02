@@ -48,5 +48,7 @@
   "sizeNormal": "Normal size",
   "sizeLarge": "Large size",
   "sizeXLarge": "Extra large size",
-  "title": "Easy read with pictograms"
+  "title": "Easy read with pictograms",
+  "calendarDay": "MON",
+  "lines_zero": "{{count}} easy sentences"
 }

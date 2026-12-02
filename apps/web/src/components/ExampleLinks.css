@@ -1,0 +1,21 @@
+.examples {
+  margin-top: 1.6rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.examples button {
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  padding: 0.2rem 0.35rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .examples {
+    line-height: 2;
+  }
+}
