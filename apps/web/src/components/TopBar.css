@@ -1,0 +1,48 @@
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  min-height: 64px;
+}
+
+.a11y-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--box);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  color: var(--fg);
+}
+
+.a11y-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+body.has-results .topbar {
+  min-height: 56px;
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    min-height: 56px;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .a11y-btn {
+    padding: 0.5rem;
+  }
+
+  .a11y-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

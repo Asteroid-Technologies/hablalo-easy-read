@@ -1,0 +1,60 @@
+:root {
+  --accent: #3d47f0;
+  --accent-ink: #ffffff;
+  --bg: #ffffff;
+  --fg: #1f1f1f;
+  --muted: #5f6368;
+  --box: #ffffff;
+  --chip: #f1f3f4;
+  --border: #dfe1e5;
+  --shadow: 0 1px 6px rgba(32, 33, 36, 0.18);
+  --hl: #fff4c2;
+  --font-base: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: var(--font-base);
+  font-size: 100%;
+}
+
+html.fs-1 {
+  font-size: 118.75%;
+}
+
+html.fs-2 {
+  font-size: 143.75%;
+}
+
+body.dark {
+  --bg: #202124;
+  --fg: #e8eaed;
+  --accent: #8c93ff;
+  --accent-ink: #101458;
+  --muted: #9aa0a6;
+  --box: #303134;
+  --chip: #303134;
+  --border: #5f6368;
+  --shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  --hl: #4a4320;
+}
+
+body.hc {
+  --bg: #000;
+  --fg: #fff;
+  --muted: #fff;
+  --box: #000;
+  --chip: #000;
+  --border: #fff;
+  --accent: #ffd400;
+  --accent-ink: #000;
+  --shadow: none;
+  --hl: #5a4a00;
+}
+
+body.dark,
+body.hc {
+  color-scheme: dark;
+}
+
+body.dys {
+  --font: "Lexend", var(--font-base);
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+}

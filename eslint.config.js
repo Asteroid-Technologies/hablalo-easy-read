@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
+import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 const UI_ONLY = "packages/core must stay UI-agnostic.";
@@ -31,7 +32,12 @@ export default defineConfig(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ["packages/core/vitest.config.ts", "apps/api/vitest.config.ts"],
+          allowDefaultProject: [
+            "packages/core/vitest.config.ts",
+            "apps/api/vitest.config.ts",
+            "apps/web/vite.config.ts",
+            "apps/web/vitest.config.ts",
+          ],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -95,6 +101,13 @@ export default defineConfig(
         ...restrict(UI_NAMES, SERVER_ONLY),
         ...restrict(NODE_NAMES, RUNTIME_ONLY),
       ],
+    },
+  },
+  {
+    files: ["apps/web/**/*.{ts,tsx}"],
+    extends: [reactHooks.configs.flat["recommended-latest"]],
+    languageOptions: {
+      globals: globals.browser,
     },
   },
   prettier,
