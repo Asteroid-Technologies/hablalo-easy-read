@@ -42,6 +42,8 @@ describe("Print", () => {
       ".status",
       ".toast",
       ".menu",
+      ".panel",
+      ".modal",
       ".cards",
     ]);
     expect(block).toContain("body { background: #fff; color: #000; }");

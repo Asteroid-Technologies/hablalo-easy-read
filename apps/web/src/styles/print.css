@@ -8,6 +8,8 @@
   .status,
   .toast,
   .menu,
+  .panel,
+  .modal,
   .cards {
     display: none !important;
   }

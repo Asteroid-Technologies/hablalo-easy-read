@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyPrefs,
+  DARK_SCHEME_CLASS,
   DEFAULT_PREFS,
   PREFS_STORAGE_KEY,
   readStoredPrefs,
@@ -73,5 +74,14 @@ describe("applyPrefs", () => {
     applyPrefs(DEFAULT_PREFS);
     expect(document.documentElement).not.toHaveClass("fs-1", "fs-2");
     expect(document.body).not.toHaveClass("hc", "dark", "dys");
+  });
+
+  it("marks html with a dark color scheme when dark mode or high contrast is on", () => {
+    applyPrefs({ ...DEFAULT_PREFS, dark: true });
+    expect(document.documentElement).toHaveClass(DARK_SCHEME_CLASS);
+    applyPrefs({ ...DEFAULT_PREFS, hc: true });
+    expect(document.documentElement).toHaveClass(DARK_SCHEME_CLASS);
+    applyPrefs(DEFAULT_PREFS);
+    expect(document.documentElement).not.toHaveClass(DARK_SCHEME_CLASS);
   });
 });

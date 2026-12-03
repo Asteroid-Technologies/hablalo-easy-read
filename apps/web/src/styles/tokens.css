@@ -9,6 +9,7 @@
   --border: #dfe1e5;
   --shadow: 0 1px 6px rgba(32, 33, 36, 0.18);
   --hl: #fff4c2;
+  --hover: #f1f3f4;
   --font-base: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font: var(--font-base);
   font-size: 100%;
@@ -33,6 +34,7 @@ body.dark {
   --border: #5f6368;
   --shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   --hl: #4a4320;
+  --hover: #3c4043;
 }
 
 body.hc {
@@ -46,10 +48,15 @@ body.hc {
   --accent-ink: #000;
   --shadow: none;
   --hl: #5a4a00;
+  --hover: #000;
 }
 
 body.dark,
 body.hc {
+  color-scheme: dark;
+}
+
+html.scheme-dark {
   color-scheme: dark;
 }
 

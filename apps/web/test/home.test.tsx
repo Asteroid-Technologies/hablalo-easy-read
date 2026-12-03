@@ -26,11 +26,17 @@ describe("Home", () => {
     expect(screen.getByText("Código abierto · Apache 2.0")).toBeInTheDocument();
   });
 
-  it("names the accessibility button and toggles aria-expanded without aria-controls", async () => {
+  it("focuses the query box when the app loads", () => {
+    renderApp("es");
+    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(document.activeElement?.id).toBe("q");
+  });
+
+  it("names the accessibility button, points it to the panel and toggles aria-expanded", async () => {
     renderApp("es");
     const button = screen.getByRole("button", { name: "Accesibilidad" });
     expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(button).not.toHaveAttribute("aria-controls");
+    expect(button).toHaveAttribute("aria-controls", "panel");
     await userEvent.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");
   });

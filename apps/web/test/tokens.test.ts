@@ -89,4 +89,14 @@ describe("tokens.css user decisions", () => {
   it("D9: dark and high contrast use a dark color scheme", () => {
     expect(tokensCss).toMatch(/body\.dark,\s*body\.hc\s*\{\s*color-scheme:\s*dark;?\s*\}/);
   });
+
+  it("3d: html takes the dark color scheme so the page scrollbar is dark", () => {
+    expect(declarationsOf(blockOf(tokensCss, "html.scheme-dark")).get("color-scheme")).toBe("dark");
+  });
+
+  it("Q1: defines a visible hover token per theme", () => {
+    expect(declarationsOf(blockOf(tokensCss, ":root")).get("--hover")).toBe("#f1f3f4");
+    expect(declarationsOf(blockOf(tokensCss, "body.dark")).get("--hover")).toBe("#3c4043");
+    expect(declarationsOf(blockOf(tokensCss, "body.hc")).get("--hover")).toBe("#000");
+  });
 });

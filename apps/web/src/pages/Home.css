@@ -10,6 +10,21 @@ body.has-results .home {
   display: none;
 }
 
+.how-link {
+  margin-top: 1.4rem;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0.3rem 0.5rem;
+}
+
+.how-link:hover {
+  color: var(--accent);
+}
+
 .tagline {
   color: var(--muted);
   margin: 0 0 1.75rem;

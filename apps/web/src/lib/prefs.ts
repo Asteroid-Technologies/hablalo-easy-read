@@ -2,6 +2,7 @@ import { LangSchema, type Lang } from "@hablalo/easy-read";
 import { z } from "zod";
 
 export const PREFS_STORAGE_KEY = "her-prefs";
+export const DARK_SCHEME_CLASS = "scheme-dark";
 
 export const PrefsSchema = z.object({
   fs: z.union([z.literal(0), z.literal(1), z.literal(2)]).catch(0),
@@ -62,6 +63,7 @@ export function applyPrefs(prefs: Prefs, doc: Document = document): void {
   const { documentElement, body } = doc;
   documentElement.classList.toggle("fs-1", prefs.fs === 1);
   documentElement.classList.toggle("fs-2", prefs.fs === 2);
+  documentElement.classList.toggle(DARK_SCHEME_CLASS, prefs.dark || prefs.hc);
   body.classList.toggle("hc", prefs.hc);
   body.classList.toggle("dark", prefs.dark);
   body.classList.toggle("dys", prefs.dys);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../hooks/useLanguage";
 import { useRelocalizeResult } from "../hooks/useRelocalizeResult";
@@ -22,6 +22,19 @@ export function RunProvider({ simplifier, children }: RunProviderProps) {
   const { show } = useToast();
   const { speakLines, stop, unlock } = useSpeech();
   const latestRunId = useRef(0);
+  const runAbort = useRef(new AbortController());
+
+  const claimRunSignal = useCallback(() => {
+    runAbort.current.abort();
+    runAbort.current = new AbortController();
+    return runAbort.current.signal;
+  }, []);
+
+  const nextRun = useCallback(() => {
+    latestRunId.current += 1;
+    claimRunSignal();
+    return latestRunId.current;
+  }, [claimRunSignal]);
 
   const execute = useCallback(
     ({ text: rawText, level = currentLevel, lang = currentLang, speak = false }: RunRequest) => {
@@ -33,8 +46,7 @@ export function RunProvider({ simplifier, children }: RunProviderProps) {
       }
       stop();
       if (speak) unlock();
-      latestRunId.current += 1;
-      const runId = latestRunId.current;
+      const runId = nextRun();
       dispatch({ type: "runStarted", runId, original: text, lang });
       void simplifier(text, lang, level)
         .catch(() => basicOutcome(text, lang, level, true))
@@ -46,11 +58,22 @@ export function RunProvider({ simplifier, children }: RunProviderProps) {
           if (speak) speakLines(outcome.lines, outcome.lang);
         });
     },
-    [currentLang, currentLevel, dispatch, i18n, show, simplifier, speakLines, stop, unlock],
+    [
+      currentLang,
+      currentLevel,
+      dispatch,
+      i18n,
+      nextRun,
+      show,
+      simplifier,
+      speakLines,
+      stop,
+      unlock,
+    ],
   );
 
   const latestExecute = useRef(execute);
-  useEffect(() => {
+  useLayoutEffect(() => {
     latestExecute.current = execute;
   }, [execute]);
 
@@ -59,15 +82,16 @@ export function RunProvider({ simplifier, children }: RunProviderProps) {
   }, []);
 
   const cancel = useCallback(() => {
-    latestRunId.current += 1;
+    nextRun();
     stop();
-  }, [stop]);
-
-  const runCount = useCallback(() => latestRunId.current, []);
+  }, [nextRun, stop]);
 
   useRelocalizeResult(run);
 
-  const control = useMemo<RunControl>(() => ({ run, cancel, runCount }), [run, cancel, runCount]);
+  const control = useMemo<RunControl>(
+    () => ({ run, cancel, claimRunSignal }),
+    [run, cancel, claimRunSignal],
+  );
 
   return <RunContext value={control}>{children}</RunContext>;
 }

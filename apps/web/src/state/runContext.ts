@@ -11,7 +11,7 @@ export interface RunRequest {
 export interface RunControl {
   readonly run: (request: RunRequest) => void;
   readonly cancel: () => void;
-  readonly runCount: () => number;
+  readonly claimRunSignal: () => AbortSignal;
 }
 
 export const RunContext = createContext<RunControl | null>(null);

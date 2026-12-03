@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, type RefObject } from "react";
 export function usePointerDownOutside(
   containerRef: RefObject<HTMLElement | null>,
   active: boolean,
-  onOutside: () => void,
+  onOutside: (event: PointerEvent) => void,
 ): void {
   const handleOutside = useEffectEvent(onOutside);
 
@@ -14,7 +14,7 @@ export function usePointerDownOutside(
       if (container !== null && event.target instanceof Node && container.contains(event.target)) {
         return;
       }
-      handleOutside();
+      handleOutside(event);
     };
     document.addEventListener("pointerdown", listener);
     return () => {

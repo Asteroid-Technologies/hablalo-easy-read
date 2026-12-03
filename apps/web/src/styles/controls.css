@@ -10,7 +10,11 @@
 }
 
 .icon-btn:hover {
-  background: var(--chip);
+  background: var(--hover);
+}
+
+body.hc .icon-btn:hover:not([disabled]) {
+  box-shadow: inset 0 0 0 1px var(--fg);
 }
 
 .icon-btn svg {
@@ -49,6 +53,10 @@ body.hc .btn:not(.primary) {
   border-color: var(--border);
 }
 
+body.hc .btn:not(.primary):hover {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
 .seg {
   display: flex;
   border: 1px solid var(--border);
@@ -70,6 +78,7 @@ body.hc .btn:not(.primary) {
 
 .seg button:focus-visible {
   outline-offset: -3px;
+  border-radius: 8px;
 }
 
 .seg button[aria-pressed="true"]:focus-visible {
@@ -81,5 +90,9 @@ body.hc .btn:not(.primary) {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
+  }
+
+  .seg button[aria-pressed="true"]:focus-visible {
+    outline-color: HighlightText;
   }
 }

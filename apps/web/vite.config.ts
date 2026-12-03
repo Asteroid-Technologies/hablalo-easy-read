@@ -14,6 +14,7 @@ export default defineConfig({
   },
   build: {
     assetsInlineLimit: 0,
+    license: { fileName: "third-party-licenses.md" },
   },
   server: {
     proxy: API_PROXY,

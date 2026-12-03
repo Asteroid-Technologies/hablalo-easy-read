@@ -156,10 +156,10 @@ describe("Importing a file", () => {
         type: "text/plain",
       }),
     );
-    expect(toast()).toHaveTextContent("Leyendo el archivo…");
     await waitFor(() => {
       expect(document.body).toHaveClass("has-results");
     });
+    expect(toast()).toHaveTextContent("");
     expect(queryBox()).toHaveValue("Primera frase larga. Segunda frase larga.");
     await waitFor(() => {
       expect(document.querySelector("p.status")).toHaveTextContent("2 frases fáciles");

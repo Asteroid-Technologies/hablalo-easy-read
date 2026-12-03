@@ -75,10 +75,23 @@ To avoid sending anything to those providers: do not use the microphone, and ins
 
 Some browsers only allow reading aloud right after a tap. If "Read it to me" ends without sound, tap "Listen".
 
+## Display preferences
+
+The "Accessibility" button opens a panel with the text size, high contrast, dark mode, an easier-to-read font and the voice speed.
+The choices and the interface language are saved only in this browser, in `localStorage["her-prefs"]`
+(for example `{"fs":0,"hc":false,"dark":false,"dys":false,"rate":0.9,"lang":"es"}`).
+They are applied before the page is drawn. No cookies are used and the preferences are never sent to any server.
+If the browser blocks `localStorage`, the preferences still work until the page is closed.
+
+## Licenses
+
+The code is under the Apache License 2.0. Third-party notices (PDF.js, Material Icons, fonts, ARASAAC) are in [`NOTICE`](../../NOTICE).
+The logo and the name "Háblalo" are not under the Apache License 2.0 (see [`brand/README.md`](../../brand/README.md)).
+`pnpm --filter @hablalo/web build` also writes `dist/third-party-licenses.md` with the licenses of the bundled dependencies.
+
 ## Notes
 
 - Interface texts live in `src/locales/{es,pt,en}.json` (i18next). All three files have the same keys.
 - The logo and favicon come from `brand/` at the repository root through the Vite alias `@brand`.
   They are trademarks and are not under the Apache License 2.0 (see `brand/README.md`).
 - Fonts are served from this site with `@fontsource` (SIL Open Font License). No external font CDN.
-- Display preferences and the language are saved in the browser under `localStorage["her-prefs"]`.

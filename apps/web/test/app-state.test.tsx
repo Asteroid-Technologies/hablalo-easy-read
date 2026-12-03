@@ -17,6 +17,7 @@ describe("appReducer", () => {
       level: "easy",
       prefs: DEFAULT_PREFS,
       panelOpen: false,
+      howOpen: false,
       query: "",
       result: null,
       status: "idle",
@@ -142,6 +143,31 @@ describe("cards state", () => {
       appReducer(opened, { type: "runStarted", runId: 2, original: "y", lang: "es" }).cards.open,
     ).toBe(false);
     expect(appReducer(opened, { type: "setView", view: "home" }).cards.open).toBe(false);
+  });
+
+  it("closes the accessibility panel when the cards open", () => {
+    const withPanel = appReducer(done, { type: "togglePanel" });
+    expect(appReducer(withPanel, { type: "openCards" }).panelOpen).toBe(false);
+  });
+});
+
+describe("how it works state", () => {
+  const initial = createInitialState(DEFAULT_PREFS);
+
+  it("opens closing the accessibility panel, and closes", () => {
+    const withPanel = appReducer(initial, { type: "togglePanel" });
+    const opened = appReducer(withPanel, { type: "openHow" });
+    expect(opened).toMatchObject({ howOpen: true, panelOpen: false });
+    expect(appReducer(opened, { type: "closeHow" }).howOpen).toBe(false);
+    expect(initial.howOpen).toBe(false);
+  });
+
+  it("closes when a run starts or the view changes", () => {
+    const opened = appReducer(initial, { type: "openHow" });
+    expect(
+      appReducer(opened, { type: "runStarted", runId: 1, original: "x", lang: "es" }).howOpen,
+    ).toBe(false);
+    expect(appReducer(opened, { type: "setView", view: "results" }).howOpen).toBe(false);
   });
 });
 

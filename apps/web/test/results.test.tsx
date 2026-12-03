@@ -343,7 +343,8 @@ describe("Results from the AI", () => {
   it("uses the basic version without toast or fetch when the API URL is empty", async () => {
     const user = userEvent.setup();
     renderApp("es", DEFAULT_PREFS, { simplifier: createSimplifier("") });
-    await user.type(queryBox(), OWN_TEXT);
+    await user.click(queryBox());
+    await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
     await waitFor(() => {
       expect(status()).toHaveTextContent("2 frases fáciles");
@@ -422,7 +423,8 @@ describe("Run order", () => {
     const user = userEvent.setup();
     const simplifier = vi.fn(() => Promise.reject(new Error("boom")));
     renderApp("es", DEFAULT_PREFS, { simplifier });
-    await user.type(queryBox(), OWN_TEXT);
+    await user.click(queryBox());
+    await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
 
     await waitFor(() => {

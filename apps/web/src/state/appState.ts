@@ -20,6 +20,7 @@ export interface AppState {
   readonly level: Level;
   readonly prefs: Prefs;
   readonly panelOpen: boolean;
+  readonly howOpen: boolean;
   readonly query: string;
   readonly result: RunResult | null;
   readonly status: RunStatus;
@@ -33,6 +34,8 @@ export type AppAction =
   | { readonly type: "setPrefs"; readonly prefs: Prefs }
   | { readonly type: "togglePanel" }
   | { readonly type: "closePanel" }
+  | { readonly type: "openHow" }
+  | { readonly type: "closeHow" }
   | { readonly type: "setQuery"; readonly query: string }
   | { readonly type: "appendQuery"; readonly text: string }
   | { readonly type: "openCards" }
@@ -59,6 +62,7 @@ export function createInitialState(prefs: Prefs): AppState {
     level: "easy",
     prefs,
     panelOpen: false,
+    howOpen: false,
     query: "",
     result: null,
     status: "idle",
@@ -76,7 +80,8 @@ function lineCount(state: AppState): number {
 }
 
 function openCards(state: AppState): AppState {
-  return lineCount(state) === 0 ? state : { ...state, cards: { open: true, index: 0 } };
+  if (lineCount(state) === 0) return state;
+  return { ...state, panelOpen: false, cards: { open: true, index: 0 } };
 }
 
 function showCard(state: AppState, index: number): AppState {
@@ -92,7 +97,7 @@ function finishRun(state: AppState, lines: readonly Line[], lang: Lang): AppStat
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case "setView":
-      return { ...state, view: action.view, cards: CLOSED_CARDS };
+      return { ...state, view: action.view, howOpen: false, cards: CLOSED_CARDS };
     case "setLevel":
       return { ...state, level: action.level };
     case "setPrefs":
@@ -101,6 +106,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, panelOpen: !state.panelOpen };
     case "closePanel":
       return { ...state, panelOpen: false };
+    case "openHow":
+      return { ...state, panelOpen: false, howOpen: true };
+    case "closeHow":
+      return { ...state, howOpen: false };
     case "setQuery":
       return { ...state, query: action.query };
     case "appendQuery":
@@ -117,6 +126,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         view: "results",
         status: "loading",
         runId: action.runId,
+        howOpen: false,
         cards: CLOSED_CARDS,
         result: { lines: [], original: action.original, lang: action.lang },
       };

@@ -30,6 +30,14 @@ button {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+.examples button,
+.offered button,
+.how-link,
+details.orig summary,
+a.logo,
+input[type="range"] {
   border-radius: 8px;
 }
 

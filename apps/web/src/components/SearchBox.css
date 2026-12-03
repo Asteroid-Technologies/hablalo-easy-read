@@ -132,7 +132,11 @@ body.has-results form.search {
 }
 
 .menu button:hover:not([aria-disabled="true"]) {
-  background: var(--chip);
+  background: var(--hover);
+}
+
+body.hc .menu button:hover:not([aria-disabled="true"]) {
+  box-shadow: inset 0 0 0 1px var(--fg);
 }
 
 .menu button[aria-disabled="true"] {

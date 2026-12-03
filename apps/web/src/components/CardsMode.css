@@ -69,7 +69,7 @@
 }
 
 .cards .close:hover {
-  background: var(--chip);
+  background: var(--hover);
 }
 
 .counter {
