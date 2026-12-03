@@ -3,7 +3,14 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const WEB_ROOT = resolve(import.meta.dirname, "..");
-const SKIPPED_DIRS = new Set(["node_modules", "dist", "coverage"]);
+const SKIPPED_DIRS = new Set([
+  "node_modules",
+  "dist",
+  "coverage",
+  "playwright-report",
+  "test-results",
+  "blob-report",
+]);
 const TEXT_FILE = /\.(?:ts|tsx|css|html|json|md)$/;
 const INLINE_IMAGE = /data:image\/[\w.+-]+;base64/i;
 

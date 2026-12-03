@@ -1,0 +1,77 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "nueva-arquitectura")
+
+default:
+  interruptible: true
+
+stages:
+  - check
+  - e2e
+
+variables:
+  NODE_IMAGE: node:24.18.0-bookworm-slim
+  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.2-noble
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.28.0
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+.pnpm:
+  before_script:
+    - node --version
+    - corepack enable
+    - pnpm --version
+    - pnpm install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+    policy: pull
+
+check:
+  extends: .pnpm
+  stage: check
+  image: $NODE_IMAGE
+  cache:
+    policy: pull-push
+  script:
+    - pnpm lint
+    - pnpm format:check
+    - pnpm typecheck
+    - pnpm -r --workspace-concurrency=1 test
+    - pnpm --filter @hablalo/web build
+
+gitleaks:
+  stage: check
+  image:
+    name: $GITLEAKS_IMAGE
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: 0
+  script:
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - gitleaks git --redact --verbose .
+
+e2e-chromium:
+  extends: .pnpm
+  stage: e2e
+  image: $PLAYWRIGHT_IMAGE
+  dependencies: []
+  script:
+    - pnpm --filter @hablalo/web exec playwright test --project=chromium-390 --project=chromium-1280
+  artifacts:
+    when: on_failure
+    paths:
+      - apps/web/playwright-report/
+      - apps/web/test-results/
+    expire_in: 7 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "nueva-arquitectura"
+      when: manual
+      allow_failure: true

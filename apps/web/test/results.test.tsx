@@ -186,6 +186,57 @@ describe("Results from an example", () => {
     expect(queryBox()).toHaveFocus();
   });
 
+  it("shows a Volver button before the logo that goes home with the text and focus", async () => {
+    const user = userEvent.setup();
+    renderApp("es");
+    await user.click(screen.getByRole("button", { name: "Aviso de vacunas" }));
+    const back = screen.getByRole("button", { name: "Volver" });
+    const logo = screen.getByRole("link", { name: "Háblalo Easy Read · Inicio" });
+    expect(back).toHaveAttribute("type", "button");
+    expect(back.compareDocumentPosition(logo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(back).toHaveClass("volver");
+    expect(back).not.toHaveAttribute("aria-label");
+    expect(back).toHaveTextContent("Volver");
+    const arrow = back.querySelector(".flecha svg");
+    expect(arrow).toHaveAttribute("aria-hidden", "true");
+    expect(arrow).toHaveAttribute("focusable", "false");
+
+    await user.click(back);
+
+    expect(document.body).not.toHaveClass("has-results");
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(queryBox()).toHaveValue(EXAMPLES.es[2]?.text);
+    expect(queryBox()).toHaveFocus();
+  });
+
+  it("cancels a pending run with Volver and stays home", async () => {
+    const user = userEvent.setup();
+    mockGlobalFetch(() => new Promise(() => undefined));
+    renderApp("es");
+    await user.type(queryBox(), OWN_TEXT);
+    await user.keyboard("{Enter}");
+    expect(status()).toHaveTextContent("Haciéndolo fácil…");
+    await user.click(screen.getByRole("button", { name: "Volver" }));
+
+    expect(document.body).not.toHaveClass("has-results");
+    expect(queryBox()).toHaveValue(OWN_TEXT);
+    expect(queryBox()).toHaveFocus();
+  });
+
+  it("translates the Volver button when the language changes", async () => {
+    const user = userEvent.setup();
+    const { i18n } = renderApp("es");
+    await user.click(screen.getByRole("button", { name: "Aviso de vacunas" }));
+    await act(async () => {
+      await i18n.changeLanguage("pt");
+    });
+    expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+  });
+
   it("reloads the same example in the new language", async () => {
     const user = userEvent.setup();
     const { i18n } = renderApp("es");

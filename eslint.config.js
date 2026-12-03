@@ -22,7 +22,10 @@ export default defineConfig(
     "**/dist/**",
     "**/coverage/**",
     "**/.wrangler/**",
+    "**/.pnpm-store/**",
     ".claude/**",
+    "**/playwright-report/**",
+    "**/test-results/**",
     "apps/api/worker-configuration.d.ts",
   ]),
   js.configs.recommended,
@@ -37,6 +40,8 @@ export default defineConfig(
             "apps/api/vitest.config.ts",
             "apps/web/vite.config.ts",
             "apps/web/vitest.config.ts",
+            "apps/web/playwright.config.ts",
+            "apps/web/playwright.live.config.ts",
           ],
         },
         tsconfigRootDir: import.meta.dirname,
@@ -104,10 +109,19 @@ export default defineConfig(
     },
   },
   {
-    files: ["apps/web/**/*.{ts,tsx}"],
+    files: ["apps/web/src/**/*.{ts,tsx}", "apps/web/test/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat["recommended-latest"]],
     languageOptions: {
       globals: globals.browser,
+    },
+  },
+  {
+    files: ["apps/web/e2e/**/*.ts", "apps/web/playwright*.config.ts"],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+    rules: {
+      "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],
     },
   },
   prettier,

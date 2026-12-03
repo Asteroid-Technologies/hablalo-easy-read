@@ -51,5 +51,8 @@
   "sizeXLarge": "Tamanho muito grande",
   "title": "Leitura fácil com pictogramas",
   "calendarDay": "SEG",
-  "lines_zero": "{{count}} frases fáceis"
+  "lines_zero": "{{count}} frases fáceis",
+  "nav": {
+    "back": "Voltar"
+  }
 }

@@ -51,5 +51,8 @@
   "sizeXLarge": "Extra large size",
   "title": "Easy read with pictograms",
   "calendarDay": "MON",
-  "lines_zero": "{{count}} easy sentences"
+  "lines_zero": "{{count}} easy sentences",
+  "nav": {
+    "back": "Back"
+  }
 }

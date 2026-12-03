@@ -3,13 +3,99 @@
 }
 
 body.has-results .results-head {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 190px;
+  align-items: center;
+  width: 100%;
+  padding: 0 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.results-head-main {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  width: 100%;
-  padding: 0 1.25rem 1rem;
-  border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  padding: 0 1.25rem;
+}
+
+.volver {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  max-width: calc(100% - 1rem);
+  margin-inline-start: 1rem;
+  padding: 4px 20px 4px 4px;
+  border: 2px solid var(--back-border);
+  border-radius: 999px;
+  background: var(--back-bg);
+  color: var(--back-fg);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.flecha {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--back-dot);
+  color: var(--back-arrow);
+  box-shadow: 0 1px 3px var(--back-shadow);
+  transition: transform 0.18s ease;
+}
+
+.flecha svg {
+  width: 20px;
+  height: 20px;
+}
+
+.volver:hover {
+  background: var(--back-bg-hover);
+  color: var(--back-fg-hover);
+  border-color: var(--back-border-hover);
+}
+
+.volver:hover .flecha {
+  transform: translateX(-3px);
+}
+
+.volver:focus-visible {
+  outline: 3px solid var(--back-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .volver,
+  .flecha {
+    transition: none;
+  }
+
+  .volver:hover .flecha {
+    transform: none;
+  }
 }
 
 .results {
@@ -174,6 +260,33 @@ details.orig p {
 }
 
 @media (forced-colors: active) {
+  .volver {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  .flecha {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  .flecha svg {
+    stroke: currentColor;
+  }
+
+  .volver:hover {
+    border-color: Highlight;
+  }
+
+  .volver:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
   .picto {
     forced-color-adjust: none;
   }
@@ -186,10 +299,25 @@ details.orig p {
 
 @media (max-width: 760px) {
   body.has-results .results-head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  .results-head-main {
+    grid-column: 1;
+    grid-row: 2;
     flex-direction: column;
     align-items: stretch;
     gap: 0.75rem;
-    padding: 0 1rem 1rem;
+    max-width: none;
+    padding: 0 1rem;
+  }
+
+  .volver {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: calc(100% - 2rem);
+    margin-inline: 1rem;
   }
 
   .results {

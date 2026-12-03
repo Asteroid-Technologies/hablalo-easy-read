@@ -83,6 +83,48 @@ The choices and the interface language are saved only in this browser, in `local
 They are applied before the page is drawn. No cookies are used and the preferences are never sent to any server.
 If the browser blocks `localStorage`, the preferences still work until the page is closed.
 
+## End-to-end and accessibility tests
+
+The end-to-end tests use [Playwright](https://playwright.dev/) and [axe-core](https://github.com/dequelabs/axe-core) (`@axe-core/playwright`).
+They live in `e2e/` and are not part of `pnpm test` (Vitest).
+
+```bash
+pnpm --filter @hablalo/web e2e:install   # once: downloads Chromium, Firefox and WebKit for Playwright
+pnpm e2e                                 # from the repository root (same as pnpm --filter @hablalo/web e2e)
+pnpm --filter @hablalo/web exec playwright test --project chromium-1280   # one project only
+pnpm --filter @hablalo/web exec playwright show-report                     # last HTML report
+```
+
+The same commands work on Windows, macOS and Linux.
+
+- The tests run against the production build: Playwright runs `vite build` and serves `dist` with `vite preview` on `http://127.0.0.1:4327`.
+  If something is already listening on that port, it is reused.
+- Projects: `chromium-390` (390×844, touch) and `chromium-1280` (1280×800) run every test.
+  `firefox-390`, `firefox-1280`, `webkit-390` and `webkit-1280` run the tests tagged `@smoke`
+  (first load, examples, AI fallback, accessibility panel, "How does it work?" and axe on the home and results pages).
+  The horizontal overflow matrix (`overflow.spec.ts`) runs only in `chromium-1280`, with its own screen sizes.
+- Nothing leaves the machine. Every request is checked:
+  - `/api/simplify` is answered by the test (`page.route`): success, `429 quota_exceeded`, `500 ai_error` or a network error.
+    No request reaches `wrangler dev`.
+  - ARASAAC is mocked: searches return a fixed id for each keyword and images are SVG squares made by the test.
+    No ARASAAC pictogram is stored in this repository.
+  - Any other origin, or an `/api` request without a mock, makes the test fail. So does any page error or unexpected `console.error`.
+- Speech synthesis and speech recognition are replaced with fakes, so the tests do not need voices or a microphone.
+- The PDF and TXT files are built by the tests (`e2e/support/files.ts`).
+- axe checks the WCAG 2.0, 2.1 and 2.2 A and AA rules (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) in the main states,
+  in the light, dark and high contrast themes, at 390 and 1280 px. Any violation fails the test.
+  The `best-practice` rules are only reported (as annotations and JSON attachments in the HTML report).
+  Exceptions are only allowed in `e2e/a11y/exceptions.ts`, with the rule, the selector, the reason and the approval; the test fails if an exception is no longer needed.
+
+`pnpm --filter @hablalo/web e2e:live` runs one optional test (`e2e/live.spec.ts`) that loads a manual example with the real ARASAAC service.
+It is not part of `pnpm e2e`.
+
+These checks are still manual: Windows high contrast (`forced-colors`), screen readers (NVDA, VoiceOver),
+browser zoom at 200 % and 400 %, real Android and iOS devices, Safari (Playwright's WebKit is not Safari) and the real AI.
+
+Playwright (Apache License 2.0) and axe-core with `@axe-core/playwright` (Mozilla Public License 2.0) are development tools only.
+They are not part of the build in `dist`.
+
 ## Licenses
 
 The code is under the Apache License 2.0. Third-party notices (PDF.js, Material Icons, fonts, ARASAAC) are in [`NOTICE`](../../NOTICE).
@@ -95,3 +137,4 @@ The logo and the name "Háblalo" are not under the Apache License 2.0 (see [`bra
 - The logo and favicon come from `brand/` at the repository root through the Vite alias `@brand`.
   They are trademarks and are not under the Apache License 2.0 (see `brand/README.md`).
 - Fonts are served from this site with `@fontsource` (SIL Open Font License). No external font CDN.
+- CI: `.gitlab-ci.yml` at the repository root runs lint, format check, typecheck, unit tests, gitleaks, the web build and the Chromium e2e tests (390 and 1280 px) on merge requests and on pushes to `main` and `nueva-arquitectura` (e2e is manual there).

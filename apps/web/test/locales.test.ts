@@ -27,6 +27,7 @@ const NEW_KEYS = [
   "lines_zero",
   "calendarDay",
   "home",
+  "nav.back",
   "sizeNormal",
   "sizeLarge",
   "sizeXLarge",
@@ -44,8 +45,19 @@ function readPrototypeI18n(): Record<Lang, PrototypeTexts> {
   return runInNewContext(`(${literal})`) as Record<Lang, PrototypeTexts>;
 }
 
+function flatten(messages: object, prefix = ""): Record<string, string> {
+  const flat: Record<string, string> = {};
+  for (const [key, value] of Object.entries(messages) as [string, unknown][]) {
+    const path = `${prefix}${key}`;
+    if (typeof value === "string") flat[path] = value;
+    else if (typeof value === "object" && value !== null)
+      Object.assign(flat, flatten(value, `${path}.`));
+  }
+  return flat;
+}
+
 function localeOf(lang: Lang): Record<string, string> {
-  return resources[lang].translation;
+  return flatten(resources[lang].translation);
 }
 
 describe("locales", () => {
@@ -90,6 +102,15 @@ describe("locales", () => {
       "Seu navegador não consegue ler em voz alta.",
       "Your browser can't read aloud.",
     ]);
+  });
+
+  it("keep the Volver label under nav.back with no flat back key", () => {
+    expect(SUPPORTED_LANGS.map((lang) => localeOf(lang)["nav.back"])).toEqual([
+      "Volver",
+      "Voltar",
+      "Back",
+    ]);
+    for (const lang of SUPPORTED_LANGS) expect(localeOf(lang)).not.toHaveProperty("back");
   });
 
   it("translate the calendar day used by the school example icon", () => {
