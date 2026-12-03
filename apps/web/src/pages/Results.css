@@ -54,6 +54,19 @@ body.hc .tool {
   height: 18px;
 }
 
+.tool-label {
+  display: inline-grid;
+  justify-items: start;
+}
+
+.tool-label > * {
+  grid-area: 1 / 1;
+}
+
+.tool-label > [aria-hidden="true"] {
+  visibility: hidden;
+}
+
 .tools .seg {
   margin-left: auto;
 }
@@ -89,6 +102,11 @@ ol.easy li {
 
 ol.easy li + li {
   margin-top: 0.35rem;
+}
+
+ol.easy li.speaking {
+  background: var(--hl);
+  box-shadow: inset 4px 0 0 var(--accent);
 }
 
 ol.easy li span {
@@ -152,6 +170,11 @@ details.orig p {
 @media (forced-colors: active) {
   .picto {
     forced-color-adjust: none;
+  }
+
+  ol.easy li.speaking {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
   }
 }
 

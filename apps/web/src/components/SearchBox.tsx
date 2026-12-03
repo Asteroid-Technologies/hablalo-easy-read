@@ -1,11 +1,13 @@
 import type { KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAutoGrow } from "../hooks/useAutoGrow";
+import { useDictation } from "../hooks/useDictation";
 import { useMediaQuery } from "../hooks/useMediaQuery";
-import { CameraIcon, MicIcon, PlusIcon } from "../icons/ui";
+import { CameraIcon, MicIcon } from "../icons/ui";
 import { QUERY_INPUT_ID } from "../lib/focus";
 import { useAppDispatch, useAppState } from "../state/appContext";
 import { useRun } from "../state/runContext";
+import { AddMenu } from "./AddMenu";
 import "./SearchBox.css";
 
 export const NARROW_SCREEN_QUERY = "(max-width:560px)";
@@ -25,6 +27,7 @@ export function SearchBox({ variant }: SearchBoxProps) {
   const { run } = useRun();
   const isNarrow = useMediaQuery(NARROW_SCREEN_QUERY);
   const textareaRef = useAutoGrow(query, `${String(prefs.fs)}|${String(prefs.dys)}`);
+  const dictation = useDictation();
 
   const submit = () => {
     run({ text: query });
@@ -40,17 +43,7 @@ export function SearchBox({ variant }: SearchBoxProps) {
       }}
     >
       <div className="box">
-        <div className="plus-wrap">
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={t("add")}
-            title={t("add")}
-            aria-disabled="true"
-          >
-            <PlusIcon />
-          </button>
-        </div>
+        <AddMenu />
         <label htmlFor={QUERY_INPUT_ID} className="sr">
           {t("placeholder")}
         </label>
@@ -71,10 +64,11 @@ export function SearchBox({ variant }: SearchBoxProps) {
         />
         <button
           type="button"
-          className="icon-btn"
+          className="icon-btn mic"
           aria-label={t("mic")}
           title={t("mic")}
-          aria-disabled="true"
+          aria-pressed={dictation.listening}
+          onClick={dictation.toggle}
         >
           <MicIcon />
         </button>
@@ -93,7 +87,13 @@ export function SearchBox({ variant }: SearchBoxProps) {
           <button type="submit" className="btn primary">
             {t("go")}
           </button>
-          <button type="button" className="btn" aria-disabled="true">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              run({ text: query, speak: true });
+            }}
+          >
             {t("read")}
           </button>
         </div>

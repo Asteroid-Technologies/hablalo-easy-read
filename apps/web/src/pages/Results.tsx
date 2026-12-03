@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import { ResultList } from "../components/ResultList";
 import { ResultTools } from "../components/ResultTools";
 import { useLanguage } from "../hooks/useLanguage";
+import { RESULTS_STATUS_ID } from "../lib/focus";
 import { useAppState } from "../state/appContext";
 import { applyView } from "../state/appState";
+import { useSpeech, useSpeechStatus } from "../state/speechContext";
 import "./Results.css";
 
 const NO_LINES: readonly [] = [];
@@ -21,6 +23,8 @@ export function Results() {
   const { t } = useTranslation();
   const { lang: interfaceLang } = useLanguage();
   const { result } = useAppState();
+  const { stop } = useSpeech();
+  const { activeIndex } = useSpeechStatus();
   const statusText = useStatusText();
   const headingId = useId();
   const statusRef = useRef<HTMLParagraphElement>(null);
@@ -31,16 +35,25 @@ export function Results() {
     statusRef.current?.focus();
   }, []);
 
+  useEffect(() => stop, [stop]);
+
   return (
     <section className="results" aria-labelledby={headingId}>
       <h2 id={headingId} className="sr">
         {t("easyLbl")}
       </h2>
       <ResultTools />
-      <p ref={statusRef} className="status" tabIndex={-1} aria-live="polite" aria-atomic="true">
+      <p
+        ref={statusRef}
+        id={RESULTS_STATUS_ID}
+        className="status"
+        tabIndex={-1}
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {statusText}
       </p>
-      <ResultList lines={result?.lines ?? NO_LINES} lang={resultLang} />
+      <ResultList lines={result?.lines ?? NO_LINES} lang={resultLang} activeIndex={activeIndex} />
       <details className="orig">
         <summary>{t("original")}</summary>
         <p lang={resultLang}>{result?.original ?? ""}</p>

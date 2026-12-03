@@ -101,3 +101,64 @@ body.has-results form.search {
     min-width: 0;
   }
 }
+
+.menu {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  z-index: 10;
+  background: var(--box);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 0.4rem;
+  min-width: 260px;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu button {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+}
+
+.menu button:hover:not([aria-disabled="true"]) {
+  background: var(--chip);
+}
+
+.menu button[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.menu button[aria-disabled="true"] > * {
+  opacity: 0.45;
+}
+
+.menu svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.box .icon-btn.mic[aria-pressed="true"],
+.box .icon-btn.mic[aria-pressed="true"]:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (forced-colors: active) {
+  .box .icon-btn.mic[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

@@ -1,8 +1,8 @@
-import { basicSimplify, type ErrorCode } from "@hablalo/easy-read";
+import { basicSimplify, MAX_CHARS, truncateText, type ErrorCode } from "@hablalo/easy-read";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSimplifyApi, type ApiFetch } from "../src/lib/api";
 import { EXAMPLES } from "../src/lib/examples";
-import { simplify } from "../src/lib/simplify";
+import { basicOutcome, simplify } from "../src/lib/simplify";
 import { abortableNeverEndingFetch, API_URL, brokenJsonResponse, jsonResponse } from "./apiHelpers";
 
 const TEXT =
@@ -103,5 +103,33 @@ describe("simplify", () => {
     await simplify(TEXT, "es", "easy", { api });
     await simplify(TEXT, "es", "easy", { api });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("basic fallback limit", () => {
+  const LONG = "Una frase de prueba para el respaldo. ".repeat(2000);
+
+  function charsOf(lines: readonly { readonly text: string }[]): number {
+    return lines.reduce((total, line) => total + line.text.length, 0);
+  }
+
+  it("simplifies only the first MAX_CHARS characters, like the API", () => {
+    const outcome = basicOutcome(LONG, "es", "easy", true);
+
+    expect(outcome.lines).toEqual(basicSimplify(truncateText(LONG), "es", "easy"));
+    expect(charsOf(outcome.lines)).toBeLessThanOrEqual(MAX_CHARS);
+  });
+
+  it("applies the limit without API and when the API fails", async () => {
+    const expected = basicSimplify(truncateText(LONG), "es", "very");
+    const failing = apiWith(vi.fn<ApiFetch>(() => Promise.reject(new Error("blocked"))));
+
+    await expect(simplify(LONG, "es", "very", { api: null })).resolves.toMatchObject({
+      lines: expected,
+    });
+    await expect(simplify(LONG, "es", "very", { api: failing })).resolves.toMatchObject({
+      lines: expected,
+      aiDown: true,
+    });
   });
 });

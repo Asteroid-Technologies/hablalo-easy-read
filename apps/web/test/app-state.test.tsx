@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createI18n } from "../src/i18n";
 import { DEFAULT_PREFS, PREFS_STORAGE_KEY } from "../src/lib/prefs";
 import { useAppDispatch, useAppState } from "../src/state/appContext";
-import { appReducer, createInitialState } from "../src/state/appState";
+import { appReducer, clampCardIndex, createInitialState } from "../src/state/appState";
 import { AppStateProvider } from "../src/state/AppStateProvider";
 import { renderApp } from "./renderApp";
 
@@ -21,11 +21,23 @@ describe("appReducer", () => {
       result: null,
       status: "idle",
       runId: 0,
+      cards: { open: false, index: 0 },
     });
   });
 
   it("keeps the query text", () => {
     expect(appReducer(initial, { type: "setQuery", query: "Hola" }).query).toBe("Hola");
+  });
+
+  it("appends dictated text to the current query with one space", () => {
+    expect(appReducer(initial, { type: "appendQuery", text: "hola" }).query).toBe("hola");
+    const typed = { ...initial, query: "Buen día " };
+    expect(appReducer(typed, { type: "appendQuery", text: "a todos" }).query).toBe(
+      "Buen día  a todos",
+    );
+    expect(
+      appReducer({ ...initial, query: "Hola" }, { type: "appendQuery", text: "mundo" }).query,
+    ).toBe("Hola mundo");
   });
 
   it("starts a run on the results view with an empty list and the original text", () => {
@@ -83,6 +95,53 @@ describe("appReducer", () => {
     expect(appReducer(opened, { type: "closePanel" }).panelOpen).toBe(false);
     expect(initial.panelOpen).toBe(false);
     expect(initial.view).toBe("home");
+  });
+});
+
+describe("cards state", () => {
+  const lines = [
+    { text: "Uno.", keywords: [] },
+    { text: "Dos.", keywords: [] },
+    { text: "Tres.", keywords: [] },
+  ];
+  const started = appReducer(createInitialState(DEFAULT_PREFS), {
+    type: "runStarted",
+    runId: 1,
+    original: "x",
+    lang: "es",
+  });
+  const done = appReducer(started, { type: "runFinished", runId: 1, lines, lang: "es" });
+
+  it("clamps a card index between the first and the last card", () => {
+    expect(clampCardIndex(-1, 3)).toBe(0);
+    expect(clampCardIndex(1, 3)).toBe(1);
+    expect(clampCardIndex(3, 3)).toBe(2);
+    expect(clampCardIndex(5, 1)).toBe(0);
+  });
+
+  it("does not open without lines", () => {
+    expect(appReducer(started, { type: "openCards" })).toBe(started);
+  });
+
+  it("opens on the first card, moves with clamp and closes", () => {
+    const opened = appReducer(done, { type: "openCards" });
+    expect(opened.cards).toEqual({ open: true, index: 0 });
+    expect(appReducer(opened, { type: "showCard", index: 2 }).cards.index).toBe(2);
+    expect(appReducer(opened, { type: "showCard", index: 9 }).cards.index).toBe(2);
+    expect(appReducer(opened, { type: "showCard", index: -4 }).cards.index).toBe(0);
+    expect(appReducer(opened, { type: "closeCards" }).cards).toEqual({ open: false, index: 0 });
+  });
+
+  it("ignores showCard while closed", () => {
+    expect(appReducer(done, { type: "showCard", index: 1 })).toBe(done);
+  });
+
+  it("closes the cards when a new run starts or the view changes", () => {
+    const opened = appReducer(done, { type: "openCards" });
+    expect(
+      appReducer(opened, { type: "runStarted", runId: 2, original: "y", lang: "es" }).cards.open,
+    ).toBe(false);
+    expect(appReducer(opened, { type: "setView", view: "home" }).cards.open).toBe(false);
   });
 });
 

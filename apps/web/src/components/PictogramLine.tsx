@@ -1,24 +1,26 @@
 import type { Lang, Line } from "@hablalo/easy-read";
-import { Pictogram } from "./Pictogram";
+import { memo, useRef } from "react";
+import { useScrollIntoView } from "../hooks/useScrollIntoView";
+import { Pictograms } from "./Pictograms";
 
 interface PictogramLineProps {
   readonly line: Line;
   readonly lang: Lang;
+  readonly speaking?: boolean;
 }
 
-const NO_KEYWORDS: readonly string[] = [""];
-
-export function PictogramLine({ line, lang }: PictogramLineProps) {
-  const keywords = line.keywords.length > 0 ? line.keywords : NO_KEYWORDS;
+export const PictogramLine = memo(function PictogramLine({
+  line,
+  lang,
+  speaking = false,
+}: PictogramLineProps) {
+  const ref = useRef<HTMLLIElement>(null);
+  useScrollIntoView(ref, speaking);
 
   return (
-    <li>
-      <div className="pictos" aria-hidden="true">
-        {keywords.map((keyword, index) => (
-          <Pictogram key={index} keyword={keyword} lineText={line.text} lang={lang} />
-        ))}
-      </div>
+    <li ref={ref} className={speaking ? "speaking" : undefined}>
+      <Pictograms line={line} lang={lang} />
       <span>{line.text}</span>
     </li>
   );
-}
+});

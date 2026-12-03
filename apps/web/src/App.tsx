@@ -1,3 +1,4 @@
+import { CardsMode } from "./components/CardsMode";
 import { Footer } from "./components/Footer";
 import { ResultsHead } from "./components/ResultsHead";
 import { TopBar } from "./components/TopBar";
@@ -22,6 +23,7 @@ export function App() {
         )}
       </main>
       <Footer />
+      <CardsMode />
     </>
   );
 }

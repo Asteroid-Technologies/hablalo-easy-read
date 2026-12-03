@@ -10,6 +10,11 @@ export interface RunResult {
   readonly lang: Lang;
 }
 
+export interface CardsState {
+  readonly open: boolean;
+  readonly index: number;
+}
+
 export interface AppState {
   readonly view: View;
   readonly level: Level;
@@ -19,6 +24,7 @@ export interface AppState {
   readonly result: RunResult | null;
   readonly status: RunStatus;
   readonly runId: number;
+  readonly cards: CardsState;
 }
 
 export type AppAction =
@@ -28,6 +34,10 @@ export type AppAction =
   | { readonly type: "togglePanel" }
   | { readonly type: "closePanel" }
   | { readonly type: "setQuery"; readonly query: string }
+  | { readonly type: "appendQuery"; readonly text: string }
+  | { readonly type: "openCards" }
+  | { readonly type: "closeCards" }
+  | { readonly type: "showCard"; readonly index: number }
   | {
       readonly type: "runStarted";
       readonly runId: number;
@@ -41,6 +51,8 @@ export type AppAction =
       readonly lang: Lang;
     };
 
+const CLOSED_CARDS: CardsState = { open: false, index: 0 };
+
 export function createInitialState(prefs: Prefs): AppState {
   return {
     view: "home",
@@ -51,7 +63,25 @@ export function createInitialState(prefs: Prefs): AppState {
     result: null,
     status: "idle",
     runId: 0,
+    cards: CLOSED_CARDS,
   };
+}
+
+export function clampCardIndex(index: number, count: number): number {
+  return Math.max(0, Math.min(index, count - 1));
+}
+
+function lineCount(state: AppState): number {
+  return state.result?.lines.length ?? 0;
+}
+
+function openCards(state: AppState): AppState {
+  return lineCount(state) === 0 ? state : { ...state, cards: { open: true, index: 0 } };
+}
+
+function showCard(state: AppState, index: number): AppState {
+  if (!state.cards.open) return state;
+  return { ...state, cards: { open: true, index: clampCardIndex(index, lineCount(state)) } };
 }
 
 function finishRun(state: AppState, lines: readonly Line[], lang: Lang): AppState {
@@ -62,7 +92,7 @@ function finishRun(state: AppState, lines: readonly Line[], lang: Lang): AppStat
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case "setView":
-      return { ...state, view: action.view };
+      return { ...state, view: action.view, cards: CLOSED_CARDS };
     case "setLevel":
       return { ...state, level: action.level };
     case "setPrefs":
@@ -73,12 +103,21 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, panelOpen: false };
     case "setQuery":
       return { ...state, query: action.query };
+    case "appendQuery":
+      return { ...state, query: `${state.query} ${action.text}`.trim() };
+    case "openCards":
+      return openCards(state);
+    case "closeCards":
+      return { ...state, cards: CLOSED_CARDS };
+    case "showCard":
+      return showCard(state, action.index);
     case "runStarted":
       return {
         ...state,
         view: "results",
         status: "loading",
         runId: action.runId,
+        cards: CLOSED_CARDS,
         result: { lines: [], original: action.original, lang: action.lang },
       };
     case "runFinished":

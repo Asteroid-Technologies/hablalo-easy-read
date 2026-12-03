@@ -29,6 +29,7 @@
   "reading": "Reading the file…",
   "fileErr": "I couldn't read that file.",
   "noMic": "Your browser can't dictate.",
+  "noVoice": "Your browser can't read aloud.",
   "listening": "Listening…",
   "original": "See original text",
   "lines_one": "{{count}} easy sentence",

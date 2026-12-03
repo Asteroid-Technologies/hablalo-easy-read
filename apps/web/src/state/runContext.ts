@@ -5,10 +5,13 @@ export interface RunRequest {
   readonly text: string;
   readonly level?: Level;
   readonly lang?: Lang;
+  readonly speak?: boolean;
 }
 
 export interface RunControl {
   readonly run: (request: RunRequest) => void;
+  readonly cancel: () => void;
+  readonly runCount: () => number;
 }
 
 export const RunContext = createContext<RunControl | null>(null);

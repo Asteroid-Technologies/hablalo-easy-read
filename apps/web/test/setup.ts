@@ -9,6 +9,8 @@ beforeEach(() => {
     vi.fn(() => Promise.reject(new Error("Network access is disabled in tests."))),
   );
   vi.stubGlobal("scrollTo", vi.fn());
+  vi.stubGlobal("print", vi.fn());
+  Element.prototype.scrollIntoView = vi.fn();
   installMatchMedia();
 });
 

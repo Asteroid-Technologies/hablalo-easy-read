@@ -1,4 +1,4 @@
-import { basicSimplify, type Lang, type Level, type Line } from "@hablalo/easy-read";
+import { basicSimplify, truncateText, type Lang, type Level, type Line } from "@hablalo/easy-read";
 import type { SimplifyApi } from "./api";
 import { findExample } from "./examples";
 
@@ -23,7 +23,7 @@ export function basicOutcome(
   level: Level,
   aiDown: boolean,
 ): SimplifyOutcome {
-  return { lines: basicSimplify(text, lang, level), lang, source: "basic", aiDown };
+  return { lines: basicSimplify(truncateText(text), lang, level), lang, source: "basic", aiDown };
 }
 
 export async function simplify(

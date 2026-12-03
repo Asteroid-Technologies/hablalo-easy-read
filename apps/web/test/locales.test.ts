@@ -31,6 +31,7 @@ const NEW_KEYS = [
   "sizeLarge",
   "sizeXLarge",
   "title",
+  "noVoice",
 ];
 
 type PrototypeTexts = Record<string, string | ((count: number) => string)>;
@@ -81,6 +82,14 @@ describe("locales", () => {
     expect(i18n.t("lines", { count: 0 })).toBe("0 frases fáciles");
     expect(i18n.t("lines", { count: 0, lng: "pt" })).toBe("0 frases fáceis");
     expect(i18n.t("lines", { count: 0, lng: "en" })).toBe("0 easy sentences");
+  });
+
+  it("warn in every language when the browser cannot read aloud", () => {
+    expect(SUPPORTED_LANGS.map((lang) => localeOf(lang).noVoice)).toEqual([
+      "Tu navegador no puede leer en voz alta.",
+      "Seu navegador não consegue ler em voz alta.",
+      "Your browser can't read aloud.",
+    ]);
   });
 
   it("translate the calendar day used by the school example icon", () => {

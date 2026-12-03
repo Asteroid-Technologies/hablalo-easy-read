@@ -116,19 +116,17 @@ describe("Results from an example", () => {
     expect(bodyClassOnFocus.every(Boolean)).toBe(true);
   });
 
-  it("shows the result tools as unavailable 3c controls", async () => {
+  it("enables the result tools without aria-disabled", async () => {
     const user = userEvent.setup();
     renderApp("es");
     await user.click(screen.getByRole("button", { name: "Aviso de la escuela" }));
     for (const name of ["Escuchar", "Tarjetas", "Imprimir"]) {
       const tool = screen.getByRole("button", { name });
       expect(tool).toHaveClass("tool");
-      expect(tool).toHaveAttribute("aria-disabled", "true");
+      expect(tool).not.toHaveAttribute("aria-disabled");
+      expect(tool).not.toBeDisabled();
       expect(tool).toHaveAttribute("type", "button");
-      await user.click(tool);
     }
-    expect(toast()).toHaveTextContent("");
-    expect(lineTexts()).toEqual(linesOf("es", 0, "easy"));
   });
 
   it("re-runs with the very simple level from the current box text", async () => {

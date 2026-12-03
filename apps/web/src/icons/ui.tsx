@@ -73,3 +73,20 @@ export function PrinterIcon() {
     </StrokeIcon>
   );
 }
+
+export function UploadIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+      <path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3" />
+    </StrokeIcon>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <StrokeIcon round="cap">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </StrokeIcon>
+  );
+}

@@ -11,6 +11,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { App } from "./App";
+import "./styles/print.css";
 import { createI18n, detectInitialLang } from "./i18n";
 import { setFavicon } from "./lib/favicon";
 import { applyPrefs, readStoredPrefs } from "./lib/prefs";

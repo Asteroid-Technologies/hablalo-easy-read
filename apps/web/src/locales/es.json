@@ -29,6 +29,7 @@
   "reading": "Leyendo el archivo…",
   "fileErr": "No pude leer ese archivo.",
   "noMic": "Tu navegador no permite dictar.",
+  "noVoice": "Tu navegador no puede leer en voz alta.",
   "listening": "Te escucho…",
   "original": "Ver texto original",
   "lines_one": "{{count}} frase fácil",

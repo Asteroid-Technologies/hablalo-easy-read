@@ -35,23 +35,20 @@ describe("SearchBox on the home page", () => {
     expect(queryBox()).toHaveAttribute("placeholder", LONG_PLACEHOLDER);
   });
 
-  it("marks the 3c controls with aria-disabled and keeps the camera really disabled", async () => {
-    const user = userEvent.setup();
+  it("enables the 3c controls and keeps the camera really disabled", () => {
     renderApp("es");
     for (const name of ["Agregar archivo", "Dictar", "Leémelo"]) {
       const button = screen.getByRole("button", { name });
-      expect(button).toHaveAttribute("aria-disabled", "true");
-      expect(button).not.toHaveAttribute("disabled");
-      await user.click(button);
+      expect(button).not.toHaveAttribute("aria-disabled");
+      expect(button).not.toBeDisabled();
     }
-    expect(screen.getByRole("button", { name: "Agregar archivo" })).toHaveAttribute(
-      "title",
-      "Agregar archivo",
-    );
-    expect(screen.getByRole("button", { name: "Agregar archivo" })).not.toHaveAttribute(
-      "aria-haspopup",
-    );
-    expect(screen.getByRole("button", { name: "Dictar" })).toHaveAttribute("title", "Dictar");
+    const plus = screen.getByRole("button", { name: "Agregar archivo" });
+    expect(plus).toHaveAttribute("title", "Agregar archivo");
+    expect(plus).toHaveAttribute("aria-haspopup", "menu");
+    expect(plus).toHaveAttribute("aria-expanded", "false");
+    const mic = screen.getByRole("button", { name: "Dictar" });
+    expect(mic).toHaveAttribute("title", "Dictar");
+    expect(mic).toHaveAttribute("aria-pressed", "false");
     const camera = screen.getByRole("button", { name: "Foto de un papel (próximamente)" });
     expect(camera).toBeDisabled();
     expect(camera).toHaveClass("icon-btn", "cam");

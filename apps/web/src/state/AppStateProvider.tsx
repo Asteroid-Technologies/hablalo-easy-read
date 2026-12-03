@@ -6,6 +6,7 @@ import { appSimplifier } from "../lib/simplifyService";
 import { AppDispatchContext, AppStateContext } from "./appContext";
 import { appReducer, applyView, createInitialState } from "./appState";
 import { RunProvider } from "./RunProvider";
+import { SpeechProvider } from "./SpeechProvider";
 import { ToastProvider } from "./ToastProvider";
 
 interface AppStateProviderProps {
@@ -38,7 +39,9 @@ export function AppStateProvider({
     <AppStateContext value={state}>
       <AppDispatchContext value={dispatch}>
         <ToastProvider>
-          <RunProvider simplifier={simplifier}>{children}</RunProvider>
+          <SpeechProvider>
+            <RunProvider simplifier={simplifier}>{children}</RunProvider>
+          </SpeechProvider>
         </ToastProvider>
       </AppDispatchContext>
     </AppStateContext>
