@@ -1,0 +1,6 @@
+{
+  "buildCommand": "pnpm --filter @hablalo/web build",
+  "outputDirectory": "apps/web/dist",
+  "installCommand": "pnpm install",
+  "framework": null
+}
