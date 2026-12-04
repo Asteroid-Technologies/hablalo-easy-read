@@ -1,0 +1,24 @@
+# Háblalo Easy Read · página + API (Cloudflare Worker, plan gratuito)
+name = "hablalo-easy-read"
+main = "worker/src/index.js"
+compatibility_date = "2026-11-01"
+
+# La página (public/index.html) se sirve desde el mismo worker: una sola URL, gratis.
+[assets]
+directory = "./public"
+
+# Workers AI: da acceso a los modelos (10.000 neurons gratis por día).
+[ai]
+binding = "AI"
+
+[vars]
+# Modelo de IA. Gratuito en el plan Free de Cloudflare.
+MODEL = "@cf/google/gemma-4-26b-a4b-it"
+# Desde dónde se puede llamar a la API. La página propia del worker siempre puede.
+# Si la página se publica en otro dominio, ponerlo acá (ej.: "https://asteroid.github.io").
+# Con "*" acepta cualquier origen.
+ALLOWED_ORIGINS = "*"
+
+# Sin registros: los textos no se guardan.
+[observability]
+enabled = false

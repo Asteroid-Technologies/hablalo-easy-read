@@ -1,0 +1,31 @@
+@media print {
+  .topbar,
+  .results-head,
+  .tools,
+  details.orig,
+  footer,
+  .note,
+  .status,
+  .toast,
+  .menu,
+  .panel,
+  .modal,
+  .cards {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  ol.easy li {
+    break-inside: avoid;
+    font-size: 16pt;
+  }
+
+  ol.easy li.speaking {
+    background: none;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,7 @@
+prototype/
+pnpm-lock.yaml
+**/dist/
+**/coverage/
+.wrangler/
+/README.md
+apps/api/worker-configuration.d.ts

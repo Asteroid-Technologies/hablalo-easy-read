@@ -1,0 +1,122 @@
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(15, 18, 40, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-box {
+  position: relative;
+  background: var(--bg);
+  border-radius: 24px;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2.75rem 1.5rem 1.5rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+body.hc .modal-box {
+  border: 1px solid var(--border);
+}
+
+.modal-box .close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+}
+
+.ex-card {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.25rem 1.4rem 1.4rem;
+  background: var(--box);
+}
+
+.ex-card .lbl {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.ex-card blockquote {
+  margin: 0.35rem 0 0.9rem;
+  font-style: italic;
+  color: var(--muted);
+  font-size: 1.12rem;
+  line-height: 1.45;
+}
+
+.ex-card .arrow {
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 0.7rem;
+}
+
+ol.easy.ex-lines li {
+  font-size: 1.2rem;
+  font-weight: 700;
+  padding: 0;
+  gap: 1rem;
+  border-radius: 0;
+}
+
+ol.easy.ex-lines li + li {
+  margin-top: 0.5rem;
+}
+
+ol.easy.ex-lines .pictos {
+  gap: 0.5rem;
+}
+
+ol.easy.ex-lines .picto {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+}
+
+.ex-try {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .modal-box {
+    padding: 2.6rem 0.9rem 1.1rem;
+    border-radius: 20px;
+  }
+
+  .ex-card {
+    padding: 1rem;
+  }
+
+  ol.easy.ex-lines li {
+    font-size: 1.05rem;
+    gap: 0.7rem;
+  }
+
+  ol.easy.ex-lines .picto {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+@media (max-width: 560px) {
+  ol.easy.ex-lines li {
+    font-size: 1.15rem;
+    gap: 0.8rem;
+    padding: 0.6rem 0.25rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .modal-box {
+    border: 1px solid CanvasText;
+  }
+}

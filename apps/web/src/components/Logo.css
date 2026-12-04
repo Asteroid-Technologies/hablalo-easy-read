@@ -1,0 +1,57 @@
+.logo {
+  font-size: clamp(2.5rem, 9vw, 4.2rem);
+  margin: 0 0 0.9rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.28em;
+  user-select: none;
+  line-height: 1;
+}
+
+.wordmark {
+  display: block;
+  height: 1em;
+  aspect-ratio: 560 / 116;
+  background: var(--accent);
+  -webkit-mask: url("@brand/hablalo-wordmark.png") center / contain no-repeat;
+  mask: url("@brand/hablalo-wordmark.png") center / contain no-repeat;
+}
+
+.logo .er {
+  font-family: Montserrat, var(--font);
+  font-weight: 500;
+  font-size: 0.56em;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  line-height: 1;
+  margin-bottom: 0.02em;
+  white-space: nowrap;
+}
+
+.logo.logo-small {
+  font-size: 1.75rem;
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .logo.logo-small {
+    font-size: min(1.5rem, calc((100vw - 4rem) / 8.5));
+    align-self: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .logo {
+    font-size: clamp(min(1.9rem, calc((100vw - 2rem) / 8.5)), 10.5vw, 3rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .wordmark {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

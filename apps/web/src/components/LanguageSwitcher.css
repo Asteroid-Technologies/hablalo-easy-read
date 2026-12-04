@@ -1,0 +1,14 @@
+.offered {
+  margin-top: 1.1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.offered button {
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  padding: 0.2rem 0.35rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

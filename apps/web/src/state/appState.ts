@@ -1,0 +1,140 @@
+import type { Lang, Level, Line } from "@hablalo/easy-read";
+import type { Prefs } from "../lib/prefs";
+
+export type View = "home" | "results";
+export type RunStatus = "idle" | "loading" | "done";
+
+export interface RunResult {
+  readonly lines: readonly Line[];
+  readonly original: string;
+  readonly lang: Lang;
+}
+
+export interface CardsState {
+  readonly open: boolean;
+  readonly index: number;
+}
+
+export interface AppState {
+  readonly view: View;
+  readonly level: Level;
+  readonly prefs: Prefs;
+  readonly panelOpen: boolean;
+  readonly howOpen: boolean;
+  readonly query: string;
+  readonly result: RunResult | null;
+  readonly status: RunStatus;
+  readonly runId: number;
+  readonly cards: CardsState;
+}
+
+export type AppAction =
+  | { readonly type: "setView"; readonly view: View }
+  | { readonly type: "setLevel"; readonly level: Level }
+  | { readonly type: "setPrefs"; readonly prefs: Prefs }
+  | { readonly type: "togglePanel" }
+  | { readonly type: "closePanel" }
+  | { readonly type: "openHow" }
+  | { readonly type: "closeHow" }
+  | { readonly type: "setQuery"; readonly query: string }
+  | { readonly type: "appendQuery"; readonly text: string }
+  | { readonly type: "openCards" }
+  | { readonly type: "closeCards" }
+  | { readonly type: "showCard"; readonly index: number }
+  | {
+      readonly type: "runStarted";
+      readonly runId: number;
+      readonly original: string;
+      readonly lang: Lang;
+    }
+  | {
+      readonly type: "runFinished";
+      readonly runId: number;
+      readonly lines: readonly Line[];
+      readonly lang: Lang;
+    };
+
+const CLOSED_CARDS: CardsState = { open: false, index: 0 };
+
+export function createInitialState(prefs: Prefs): AppState {
+  return {
+    view: "home",
+    level: "easy",
+    prefs,
+    panelOpen: false,
+    howOpen: false,
+    query: "",
+    result: null,
+    status: "idle",
+    runId: 0,
+    cards: CLOSED_CARDS,
+  };
+}
+
+export function clampCardIndex(index: number, count: number): number {
+  return Math.max(0, Math.min(index, count - 1));
+}
+
+function lineCount(state: AppState): number {
+  return state.result?.lines.length ?? 0;
+}
+
+function openCards(state: AppState): AppState {
+  if (lineCount(state) === 0) return state;
+  return { ...state, panelOpen: false, cards: { open: true, index: 0 } };
+}
+
+function showCard(state: AppState, index: number): AppState {
+  if (!state.cards.open) return state;
+  return { ...state, cards: { open: true, index: clampCardIndex(index, lineCount(state)) } };
+}
+
+function finishRun(state: AppState, lines: readonly Line[], lang: Lang): AppState {
+  if (state.result === null) return state;
+  return { ...state, status: "done", result: { ...state.result, lines, lang } };
+}
+
+export function appReducer(state: AppState, action: AppAction): AppState {
+  switch (action.type) {
+    case "setView":
+      return { ...state, view: action.view, howOpen: false, cards: CLOSED_CARDS };
+    case "setLevel":
+      return { ...state, level: action.level };
+    case "setPrefs":
+      return { ...state, prefs: action.prefs };
+    case "togglePanel":
+      return { ...state, panelOpen: !state.panelOpen };
+    case "closePanel":
+      return { ...state, panelOpen: false };
+    case "openHow":
+      return { ...state, panelOpen: false, howOpen: true };
+    case "closeHow":
+      return { ...state, howOpen: false };
+    case "setQuery":
+      return { ...state, query: action.query };
+    case "appendQuery":
+      return { ...state, query: `${state.query} ${action.text}`.trim() };
+    case "openCards":
+      return openCards(state);
+    case "closeCards":
+      return { ...state, cards: CLOSED_CARDS };
+    case "showCard":
+      return showCard(state, action.index);
+    case "runStarted":
+      return {
+        ...state,
+        view: "results",
+        status: "loading",
+        runId: action.runId,
+        howOpen: false,
+        cards: CLOSED_CARDS,
+        result: { lines: [], original: action.original, lang: action.lang },
+      };
+    case "runFinished":
+      return action.runId === state.runId ? finishRun(state, action.lines, action.lang) : state;
+  }
+}
+
+export function applyView(view: View, doc: Document = document): void {
+  doc.body.classList.toggle("has-results", view === "results");
+}

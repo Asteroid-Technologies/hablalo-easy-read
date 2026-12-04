@@ -1,0 +1,130 @@
+.panel {
+  --panel-top: max(64px, calc(3.9rem + 1px));
+  position: fixed;
+  top: var(--panel-top);
+  right: 1rem;
+  z-index: 40;
+  width: min(340px, calc(100% - 2rem));
+  max-height: calc(100vh - var(--panel-top) - 0.5rem);
+  max-height: calc(100dvh - var(--panel-top) - 0.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--box);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 1rem 1.1rem;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.panel h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.75rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.row > :first-child {
+  flex: 1 1 0;
+}
+
+.row > :last-child {
+  margin-left: auto;
+}
+
+.fs-a1 {
+  font-size: 1.15em;
+}
+
+.fs-a2 {
+  font-size: 1.3em;
+}
+
+.switch {
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--chip);
+  position: relative;
+  flex: none;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: left 0.15s;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch[aria-checked="true"]::after {
+  left: 23px;
+  background: var(--accent-ink);
+}
+
+.panel input[type="range"] {
+  accent-color: var(--accent);
+  width: 120px;
+}
+
+@media (max-width: 560px) {
+  .panel {
+    --panel-top: max(56px, calc(2rem + 22px));
+    right: 0.5rem;
+    width: calc(100% - 1rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .switch {
+    forced-color-adjust: none;
+    background: ButtonFace;
+    border-color: ButtonText;
+  }
+
+  .switch::after {
+    background: ButtonText;
+  }
+
+  .switch[aria-checked="true"] {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .switch[aria-checked="true"]::after {
+    background: HighlightText;
+  }
+
+  .switch:focus-visible {
+    outline-color: CanvasText;
+  }
+}
