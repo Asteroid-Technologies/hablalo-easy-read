@@ -1,93 +1,70 @@
-# hablalo-easy-reading
+# Háblalo Easy Read
 
+**An AI toolkit that turns any text into pictograms and easy-to-read language, in Spanish, Portuguese and English.**
 
+Built by [Asteroid Technologies](https://www.asteroidtechs.com/), the team behind [Háblalo](https://www.hablalo.app/), an accessibility app for people with hearing and speech disabilities.
+
+> **Status:** early development. This repository is private for now and will be released as open source as part of the UNICEF Venture Fund program.
+
+---
+
+## Why
+
+Millions of people, including children with intellectual disabilities, autism, language disorders, low literacy or who are still learning a language, can't fully understand everyday written information: school material, health instructions, public services, signs and forms.
+
+Easy-read text and pictograms work, but making them by hand is slow and expensive, so most content never gets adapted. Háblalo Easy Read automates that adaptation so any organization can make its content accessible.
+
+## What it does
+
+Given a text input, the toolkit:
+
+1. **Simplifies** the text into easy-to-read language (short sentences, common words, one idea per line).
+2. **Pictogramizes** it by matching key concepts to pictograms, so each sentence can be read with visual support.
+3. **Outputs** the result in formats ready to use: structured data (JSON), HTML and printable documents.
+
+On top of that core, three features:
+
+- **Adjustable reading level:** a control from "simple" to "very simple", so the same text adapts to each reader.
+- **Photo to easy read:** take a picture of a sign, a form or a prescription and get it back in easy read with pictograms.
+- **Guided read-aloud:** reads the text aloud and highlights each pictogram as it goes.
+
+Supported languages: **Spanish, Portuguese and English**.
+
+## Scope
+
+This repository contains only the Easy Read toolkit. It is a standalone component; the core of the Háblalo app is not part of this project.
+
+## Planned structure
+
+```
+hablalo-easy-read/
+├── core/          # simplification + pictogram matching pipeline
+├── languages/     # per-language rules and resources (es, pt, en)
+├── api/           # HTTP API to use the toolkit as a service
+├── examples/      # sample inputs and outputs
+└── docs/          # guides, evaluation and accessibility criteria
+```
+
+## Roadmap
+
+- [ ] Text simplification pipeline (ES)
+- [ ] Pictogram matching (ES)
+- [ ] Portuguese and English support
+- [ ] Adjustable reading level
+- [ ] Photo to easy read
+- [ ] Guided read-aloud
+- [ ] Public API and usage examples
+- [ ] Evaluation with users and accessibility specialists
+- [ ] Open-source release
 
 ## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/asteroidtechs/web/hablalo-easy-reading.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://gitlab.com/asteroidtechs/web/hablalo-easy-reading/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Setup instructions will be added as the first modules land.
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+The license will be defined before the public open-source release.
+
+## Contact
+
+Asteroid Technologies · [asteroidtechs.com](https://www.asteroidtechs.com/)
