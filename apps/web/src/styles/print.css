@@ -10,8 +10,53 @@
   .menu,
   .panel,
   .modal,
-  .cards {
+  .cards-view {
     display: none !important;
+  }
+
+  .cards-print {
+    display: block;
+  }
+
+  .print-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1cm;
+    min-height: 20cm;
+    padding: 1.5cm 1cm;
+    border: 2px solid #000;
+    border-radius: 16px;
+    text-align: center;
+    break-inside: avoid;
+    break-after: page;
+  }
+
+  .print-card:last-child {
+    break-after: auto;
+  }
+
+  .print-card .pictos {
+    width: 100%;
+    gap: 0.5cm;
+    justify-content: center;
+  }
+
+  .print-card .picto {
+    flex: 0 1 8cm;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+    font-size: 48pt;
+  }
+
+  .print-card p {
+    margin: 0;
+    font-size: 28pt;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
 
   body {

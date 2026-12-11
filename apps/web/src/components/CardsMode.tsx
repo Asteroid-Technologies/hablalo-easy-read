@@ -1,19 +1,17 @@
 import type { Lang, Line } from "@hablalo/easy-read";
-import { useRef } from "react";
+import type { KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useCards } from "../hooks/useCards";
 import { useLanguage } from "../hooks/useLanguage";
-import { useModal } from "../hooks/useModal";
-import { CloseIcon } from "../icons/ui";
-import { useAppState } from "../state/appContext";
 import { Pictograms } from "./Pictograms";
 import "./CardsMode.css";
 
-interface CardsDialogProps {
+interface CardsModeProps {
   readonly line: Line;
   readonly lang: Lang;
   readonly index: number;
   readonly count: number;
+  readonly speaking: boolean;
 }
 
 const CARD_STEPS: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
@@ -22,36 +20,21 @@ function hasModifier(event: KeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
-function CardsDialog({ line, lang, index, count }: CardsDialogProps) {
+export function CardsMode({ line, lang, index, count, speaking }: CardsModeProps) {
   const { t } = useTranslation();
   const { lang: interfaceLang } = useLanguage();
-  const { show, close } = useCards();
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  const { show } = useCards();
 
-  useModal(dialogRef, {
-    onClose: close,
-    initialFocus: nextRef,
-    onKeyDown: (event) => {
-      const step = CARD_STEPS[event.key];
-      if (step === undefined || hasModifier(event)) return;
-      event.preventDefault();
-      show(index + step);
-    },
-  });
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const step = CARD_STEPS[event.key];
+    if (step === undefined || hasModifier(event)) return;
+    event.preventDefault();
+    show(index + step);
+  };
 
   return (
-    <div className="cards" role="dialog" aria-modal="true" aria-label={t("cards")} ref={dialogRef}>
-      <button
-        type="button"
-        className="icon-btn close"
-        aria-label={t("close")}
-        title={t("close")}
-        onClick={close}
-      >
-        <CloseIcon />
-      </button>
-      <div className="card">
+    <section className="cards-view" aria-label={t("cards")} onKeyDown={onKeyDown}>
+      <div className={speaking ? "card speaking" : "card"}>
         <Pictograms line={line} lang={lang} />
         <p aria-live="polite" lang={lang === interfaceLang ? undefined : lang}>
           {line.text}
@@ -68,10 +51,12 @@ function CardsDialog({ line, lang, index, count }: CardsDialogProps) {
           {t("prev")}
         </button>
         <span className="counter">
-          {index + 1} / {count}
+          <span aria-hidden="true">
+            {index + 1} / {count}
+          </span>
+          <span className="sr">{t("cardOf", { n: index + 1, count })}</span>
         </span>
         <button
-          ref={nextRef}
           type="button"
           className="btn primary"
           onClick={() => {
@@ -81,15 +66,6 @@ function CardsDialog({ line, lang, index, count }: CardsDialogProps) {
           {t("next")}
         </button>
       </div>
-    </div>
-  );
-}
-
-export function CardsMode() {
-  const { cards, result } = useAppState();
-  const line = result?.lines[cards.index];
-  if (!cards.open || !result || !line) return null;
-  return (
-    <CardsDialog line={line} lang={result.lang} index={cards.index} count={result.lines.length} />
+    </section>
   );
 }

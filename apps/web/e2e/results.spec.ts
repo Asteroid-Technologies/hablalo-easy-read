@@ -1,17 +1,28 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { openHome, queryBox, runExample, waitForFonts } from "./support/app";
+import {
+  cardsView,
+  openHome,
+  queryBox,
+  resultTexts,
+  runExample,
+  showList,
+  viewButton,
+  waitForFonts,
+} from "./support/app";
 import { BRAND_NAME, EXAMPLES, msg, type Lang } from "./support/i18n";
-import { horizontalOverflow, outsideViewport } from "./support/layout";
+import { horizontalOverflow } from "./support/layout";
 
 const EXAMPLE_INDEX = 1;
 const chosen = EXAMPLES.es[EXAMPLE_INDEX];
 const lineCount = chosen?.easy.length ?? 0;
 
-const tool = (page: Page, key: "cards" | "print") =>
+const tool = (page: Page, key: "print") =>
   page.locator(".tools").getByRole("button", { name: msg("es", key), exact: true });
-const cardsDialog = (page: Page) => page.getByRole("dialog", { name: msg("es", "cards") });
-const counter = (page: Page) => cardsDialog(page).locator(".counter");
+const counter = (page: Page) => cardsView(page).locator('.counter [aria-hidden="true"]');
+const cardText = (page: Page) => cardsView(page).locator(".card p");
+const navButton = (page: Page, key: "prev" | "next") =>
+  cardsView(page).getByRole("button", { name: msg("es", key), exact: true });
 
 async function showResults(page: Page): Promise<void> {
   await openHome(page);
@@ -19,51 +30,98 @@ async function showResults(page: Page): Promise<void> {
 }
 
 test.describe("E11 cards", () => {
-  test("open full screen, move with the arrows and close with Escape", async ({ page }) => {
+  test("show the first card inside the page by default and move with the buttons and arrows", async ({
+    page,
+    speech,
+  }) => {
     await showResults(page);
-    await tool(page, "cards").click();
-    await expect(cardsDialog(page)).toBeVisible();
+    await expect(cardsView(page)).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("main ol.easy")).toBeHidden();
+    await expect(viewButton(page, "cards")).toHaveAttribute("aria-pressed", "true");
+    await expect(viewButton(page, "list")).toHaveAttribute("aria-pressed", "false");
     await expect(counter(page)).toHaveText(`1 / ${String(lineCount)}`);
-    const next = cardsDialog(page).getByRole("button", { name: msg("es", "next"), exact: true });
-    await expect(next).toBeFocused();
-    await expect(cardsDialog(page).locator(".card p")).toHaveText(chosen?.easy[0]?.text ?? "");
-
-    await page.keyboard.press("ArrowRight");
-    await expect(counter(page)).toHaveText(`2 / ${String(lineCount)}`);
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
-    await expect(counter(page)).toHaveText(`1 / ${String(lineCount)}`);
-
-    for (let press = 0; press < 5; press += 1) {
-      await page.keyboard.press("Tab");
-      expect(
-        await cardsDialog(page).evaluate((dialog) => dialog.contains(document.activeElement)),
-      ).toBe(true);
+    await expect(cardText(page)).toHaveText(chosen?.easy[0]?.text ?? "");
+    expect(await cardsView(page).evaluate((view) => getComputedStyle(view).position)).toBe(
+      "static",
+    );
+    for (const selector of ["header", "main", "footer"]) {
+      await expect(page.locator(selector)).not.toHaveAttribute("inert", "");
     }
+    expect((await speech.spoken()).filter((utterance) => utterance.text !== "")).toEqual([]);
 
-    await page.keyboard.press("Escape");
-    await expect(cardsDialog(page)).toBeHidden();
-    await expect(tool(page, "cards")).toBeFocused();
+    await navButton(page, "next").click();
+    await expect(counter(page)).toHaveText(`2 / ${String(lineCount)}`);
+    await expect.poll(() => speech.current()).toBe(chosen?.easy[1]?.text);
+    await page.keyboard.press("ArrowRight");
+    await expect(counter(page)).toHaveText(`3 / ${String(lineCount)}`);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(counter(page)).toHaveText(`1 / ${String(lineCount)}`);
+
+    await queryBox(page).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(counter(page)).toHaveText(`1 / ${String(lineCount)}`);
+  });
+
+  test("Tab reaches Anterior and Siguiente after the level", async ({ page }) => {
+    await showResults(page);
+    await page
+      .getByRole("button", { name: msg("es", "verySimple"), exact: true })
+      .evaluate((button) => {
+        (button as HTMLElement).focus();
+      });
+    await page.keyboard.press("Tab");
+    await expect(navButton(page, "prev")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(navButton(page, "next")).toBeFocused();
+  });
+
+  test("the view switch shows the list and goes back to the same card", async ({ page }) => {
+    await showResults(page);
+    await navButton(page, "next").click();
+    await showList(page);
+    await expect(viewButton(page, "list")).toBeFocused();
+    await expect(cardsView(page)).toHaveCount(0);
+    await expect(resultTexts(page)).toHaveText((chosen?.easy ?? []).map((line) => line.text));
+
+    await viewButton(page, "cards").click();
+    await expect(viewButton(page, "cards")).toBeFocused();
+    await expect(page.locator("main ol.easy")).toBeHidden();
+    await expect(counter(page)).toHaveText(`2 / ${String(lineCount)}`);
   });
 
   for (const size of [
     { width: 390, height: 844 },
     { width: 320, height: 640 },
     { width: 844, height: 390 },
+    { width: 1280, height: 800 },
   ]) {
-    test(`nothing is cut at ${String(size.width)}x${String(size.height)}`, async ({ page }) => {
+    test(`fits the results column at ${String(size.width)}x${String(size.height)}`, async ({
+      page,
+    }) => {
       await page.setViewportSize(size);
       await showResults(page);
-      await tool(page, "cards").click();
-      await expect(cardsDialog(page)).toBeVisible();
-      await page.locator(".cards .picto img").first().waitFor();
-      expect(await outsideViewport(page, ".cards")).toEqual([]);
+      await cardsView(page).locator(".picto img").first().waitFor();
+      expect(await horizontalOverflow(page)).toEqual([]);
+      const column = await box(page, ".results");
+      const card = await box(page, ".card");
+      const nav = await box(page, ".cards-nav");
+      expect(card.x).toBeGreaterThanOrEqual(column.x - EDGE_TOLERANCE_PX);
+      expect(card.x + card.width).toBeLessThanOrEqual(column.x + column.width + EDGE_TOLERANCE_PX);
+      expect(card.width).toBeLessThanOrEqual(560 + EDGE_TOLERANCE_PX);
+      expect(nav.x + nav.width).toBeLessThanOrEqual(column.x + column.width + EDGE_TOLERANCE_PX);
+      for (const key of ["prev", "next"] as const) {
+        const button = await navButton(page, key).boundingBox();
+        expect(button?.height ?? 0).toBeGreaterThanOrEqual(44);
+      }
     });
   }
 });
 
 test.describe("E12 print", () => {
-  test("calls window.print and only shows the lines when printing", async ({ page }) => {
+  test("calls window.print and only shows the cards when printing", async ({ page }) => {
     await showResults(page);
     await page.evaluate(() => {
       const target = window as unknown as { printCalls: number };
@@ -78,7 +136,7 @@ test.describe("E12 print", () => {
     ).toBe(1);
 
     await page.emulateMedia({ media: "print" });
-    await expect(page.locator("main ol.easy")).toBeVisible();
+    await expect(page.locator(".cards-print")).toBeVisible();
     for (const selector of [
       ".topbar",
       ".results-head",
@@ -90,6 +148,41 @@ test.describe("E12 print", () => {
     ]) {
       await expect(page.locator(selector)).toBeHidden();
     }
+    await page.emulateMedia({ media: "screen" });
+  });
+
+  test("prints every sentence as a card, one per page, from the cards view", async ({ page }) => {
+    await showResults(page);
+    await expect(cardsView(page)).toBeVisible();
+    const printCards = page.locator(".cards-print .print-card");
+    await expect(page.locator(".cards-print")).toBeHidden();
+    await page.emulateMedia({ media: "print" });
+    await expect(printCards).toHaveCount(lineCount);
+    await expect(printCards.locator("p")).toHaveText((chosen?.easy ?? []).map((line) => line.text));
+    for (const card of await printCards.all()) {
+      await expect(card).toBeVisible();
+      await expect(card.locator(".picto").first()).toBeVisible();
+    }
+    const breaks = await printCards.evaluateAll((cards) =>
+      cards.map((card) => getComputedStyle(card).breakAfter),
+    );
+    expect(breaks).toEqual([...Array<string>(lineCount - 1).fill("page"), "auto"]);
+    await expect(page.locator(".cards-print button")).toHaveCount(0);
+    await expect(page.locator("main ol.easy")).toBeHidden();
+    await expect(cardsView(page)).toBeHidden();
+    await expect(page.getByRole("group", { name: msg("es", "view"), exact: true })).toBeHidden();
+    await page.emulateMedia({ media: "screen" });
+    await expect(page.locator(".cards-print")).toBeHidden();
+    await expect(page.locator("main ol.easy")).toBeHidden();
+  });
+
+  test("prints the list and no cards from the list view", async ({ page }) => {
+    await showResults(page);
+    await showList(page);
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator("main ol.easy > li")).toHaveCount(lineCount);
+    await expect(page.locator("main ol.easy")).toBeVisible();
+    await expect(page.locator(".cards-print")).toHaveCount(0);
     await page.emulateMedia({ media: "screen" });
   });
 });
@@ -137,12 +230,16 @@ async function expectHeadLayout(page: Page): Promise<void> {
 
 async function expectHome(page: Page): Promise<void> {
   await expect(page.locator("section.home")).toBeVisible();
-  await expect(queryBox(page)).toHaveValue(chosen?.text ?? "");
+  await expect(queryBox(page)).toHaveValue("");
   await expect(queryBox(page)).toBeFocused();
+  await expect(clearButton(page)).toHaveCount(0);
 }
 
+const clearButton = (page: Page, lang: Lang = "es") =>
+  page.locator(".box").getByRole("button", { name: msg(lang, "clear"), exact: true });
+
 test.describe("E13 back home", () => {
-  test("the small logo goes home with the text kept and the focus in the box", async ({ page }) => {
+  test("the small logo goes home with an empty box and the focus in it", async ({ page }) => {
     await showResults(page);
     await expectHeadLayout(page);
 
@@ -214,4 +311,79 @@ test.describe("E13 Voltar with the largest text and easier font", () => {
     expect(size.x + size.width - head.x).toBeLessThanOrEqual(limit);
     expect(await horizontalOverflow(page)).toEqual([]);
   });
+});
+
+test.describe("E14 clear button", () => {
+  test("on the home page it empties the box and keeps the focus there", async ({ page }) => {
+    await openHome(page);
+    await expect(clearButton(page)).toHaveCount(0);
+    const oneLine = await queryBox(page).evaluate((element) => element.clientHeight);
+    await queryBox(page).fill("Primera línea\nSegunda línea\nTercera línea");
+    await expect(clearButton(page)).toBeVisible();
+    await expect(clearButton(page)).toHaveAttribute("title", msg("es", "clear"));
+    const size = await clearButton(page).boundingBox();
+    expect(size?.width ?? 0).toBeGreaterThanOrEqual(40);
+    expect(size?.height ?? 0).toBeGreaterThanOrEqual(40);
+    const boxArea = await box(page, ".box");
+    const mic = await box(page, ".box .icon-btn.mic");
+    expect(mic.x + mic.width).toBeLessThanOrEqual(boxArea.x + boxArea.width + EDGE_TOLERANCE_PX);
+
+    await clearButton(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(queryBox(page)).toHaveValue("");
+    await expect(queryBox(page)).toBeFocused();
+    await expect(clearButton(page)).toHaveCount(0);
+    expect(await queryBox(page).evaluate((element) => element.clientHeight)).toBe(oneLine);
+  });
+
+  test("on the results page it keeps the results", async ({ page }) => {
+    await showResults(page);
+    await clearButton(page).click();
+    await expect(queryBox(page)).toHaveValue("");
+    await expect(queryBox(page)).toBeFocused();
+    await expect(cardsView(page)).toBeVisible();
+    await expect(counter(page)).toHaveText(`1 / ${String(lineCount)}`);
+    await expect(resultTexts(page)).toHaveText((chosen?.easy ?? []).map((line) => line.text));
+  });
+});
+
+test.describe("E14 send from the results page", () => {
+  const sendButton = (page: Page) =>
+    page.locator(".box").getByRole("button", { name: msg("es", "go"), exact: true });
+
+  test("runs a new search with the text in the box", async ({ page, simplify }) => {
+    simplify.respondWith([{ text: "Hay una reunión.", keywords: ["reunión"] }]);
+    await showResults(page);
+    await expect(sendButton(page)).toHaveAttribute("title", msg("es", "go"));
+    await queryBox(page).fill("Mañana hay una reunión de familias en el salón.");
+    await sendButton(page).click();
+    await expect.poll(() => simplify.calls.length).toBe(1);
+    expect(simplify.calls[0]?.body).toMatchObject({
+      text: "Mañana hay una reunión de familias en el salón.",
+    });
+    await expect(cardsView(page).locator(".card p")).toHaveText("Hay una reunión.");
+  });
+
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 320, height: 640 },
+  ]) {
+    test(`keeps the microphone and the send button inside the box at ${String(size.width)}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await showResults(page);
+      await waitForFonts(page);
+      const boxArea = await box(page, ".box");
+      for (const selector of [".box .icon-btn.mic", ".box .icon-btn.send"]) {
+        const control = await box(page, selector);
+        expect(control.x).toBeGreaterThanOrEqual(boxArea.x - EDGE_TOLERANCE_PX);
+        expect(control.x + control.width).toBeLessThanOrEqual(
+          boxArea.x + boxArea.width + EDGE_TOLERANCE_PX,
+        );
+        expect(control.width).toBeGreaterThanOrEqual(40);
+      }
+      expect(await horizontalOverflow(page)).toEqual([]);
+    });
+  }
 });

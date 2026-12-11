@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { A11yPanel } from "./components/A11yPanel";
-import { CardsMode } from "./components/CardsMode";
 import { Footer } from "./components/Footer";
 import { HowItWorksModal } from "./components/HowItWorksModal";
 import { ResultsHead } from "./components/ResultsHead";
@@ -34,7 +33,6 @@ export function App() {
       </main>
       <Footer />
       <HowItWorksModal />
-      <CardsMode />
     </>
   );
 }

@@ -162,7 +162,7 @@ describe("Importing a file", () => {
     expect(toast()).toHaveTextContent("");
     expect(queryBox()).toHaveValue("Primera frase larga. Segunda frase larga.");
     await waitFor(() => {
-      expect(document.querySelector("p.status")).toHaveTextContent("2 frases fáciles");
+      expect(document.querySelector("p.status")).toHaveTextContent("2 frases simples");
     });
     expect(document.querySelector("p.status")).toHaveFocus();
     expect(fileInput().value).toBe("");

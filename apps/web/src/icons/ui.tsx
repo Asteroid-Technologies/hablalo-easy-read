@@ -98,3 +98,19 @@ export function ArrowLeftIcon() {
     </StrokeIcon>
   );
 }
+
+export function SendIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M5 12h14M12 5l7 7-7 7" />
+    </StrokeIcon>
+  );
+}
+
+export function ListIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    </StrokeIcon>
+  );
+}

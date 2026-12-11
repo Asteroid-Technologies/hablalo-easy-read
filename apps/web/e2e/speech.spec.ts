@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+  cardsView,
   isNarrow,
   openHome,
   queryBox,
@@ -110,6 +111,25 @@ test.describe("E10 listen and read it to me", () => {
       expect(utterance.rate).toBe(1.2);
       expect(utterance.lang).toBe("es-AR");
     }
+  });
+
+  test("in the cards view the card follows the reading and stays on the last one", async ({
+    page,
+    speech,
+  }) => {
+    const chosen = EXAMPLES.es[1]?.easy ?? [];
+    await openHome(page);
+    await runExample(page, "es", 1);
+    const card = cardsView(page).locator(".card");
+    await expect(card.locator("p")).toHaveText(chosen[0]?.text ?? "");
+    await tool(page, "listen").click();
+    await expect(card).toHaveClass(/speaking/);
+    await speech.endCurrent();
+    await expect(card.locator("p")).toHaveText(chosen[1]?.text ?? "");
+    await expect.poll(() => speech.current()).toBe(chosen[1]?.text);
+    await tool(page, "stop").click();
+    await expect(card).not.toHaveClass(/speaking/);
+    await expect(card.locator("p")).toHaveText(chosen[1]?.text ?? "");
   });
 
   test("Listen reads a result again", async ({ page, speech }) => {

@@ -7,6 +7,7 @@ import {
   openPanel,
   pauseClock,
   runExample,
+  showList,
   submitText,
   toast,
   uploadFile,
@@ -34,10 +35,11 @@ const RESULTS_EXAMPLE = 1;
 async function showResults({ page, lang }: StateSetup): Promise<void> {
   await openHome(page);
   await runExample(page, lang, RESULTS_EXAMPLE);
+  await expect(page.locator("main section.cards-view")).toBeVisible();
   await waitForPictograms(page);
 }
 
-const tool = (page: Page, lang: Lang, key: "listen" | "cards") =>
+const tool = (page: Page, lang: Lang, key: "listen") =>
   page.locator(".tools").getByRole("button", { name: msg(lang, key), exact: true });
 
 const STATES: readonly A11yState[] = [
@@ -106,13 +108,13 @@ const STATES: readonly A11yState[] = [
     },
   },
   {
-    id: "h-cards",
+    id: "h-results-list",
     smoke: false,
     freezeClock: false,
     arrange: async (setup) => {
       await showResults(setup);
-      await tool(setup.page, setup.lang, "cards").click();
-      await waitForPictograms(setup.page, setup.page.locator(".cards"));
+      await showList(setup.page, setup.lang);
+      await waitForPictograms(setup.page, setup.page.locator("main ol.easy"));
     },
   },
   {
@@ -156,7 +158,7 @@ const THEMES: readonly { readonly theme: Theme; readonly prefs: StoredPrefs }[] 
   { theme: "hc", prefs: { hc: true } },
 ];
 
-const LARGE_TEXT_STATES = new Set(["a-home", "b-home-panel", "e-results", "h-cards"]);
+const LARGE_TEXT_STATES = new Set(["a-home", "b-home-panel", "e-results", "h-results-list"]);
 const OTHER_LANGUAGE_STATES = new Set(["a-home", "e-results"]);
 
 function stateById(id: string): A11yState {

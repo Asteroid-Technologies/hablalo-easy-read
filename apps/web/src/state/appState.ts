@@ -10,8 +10,10 @@ export interface RunResult {
   readonly lang: Lang;
 }
 
+export type ResultView = "cards" | "list";
+
 export interface CardsState {
-  readonly open: boolean;
+  readonly view: ResultView;
   readonly index: number;
 }
 
@@ -38,8 +40,7 @@ export type AppAction =
   | { readonly type: "closeHow" }
   | { readonly type: "setQuery"; readonly query: string }
   | { readonly type: "appendQuery"; readonly text: string }
-  | { readonly type: "openCards" }
-  | { readonly type: "closeCards" }
+  | { readonly type: "setResultView"; readonly view: ResultView }
   | { readonly type: "showCard"; readonly index: number }
   | {
       readonly type: "runStarted";
@@ -54,7 +55,7 @@ export type AppAction =
       readonly lang: Lang;
     };
 
-const CLOSED_CARDS: CardsState = { open: false, index: 0 };
+const INITIAL_CARDS: CardsState = { view: "cards", index: 0 };
 
 export function createInitialState(prefs: Prefs): AppState {
   return {
@@ -67,7 +68,7 @@ export function createInitialState(prefs: Prefs): AppState {
     result: null,
     status: "idle",
     runId: 0,
-    cards: CLOSED_CARDS,
+    cards: INITIAL_CARDS,
   };
 }
 
@@ -79,14 +80,13 @@ function lineCount(state: AppState): number {
   return state.result?.lines.length ?? 0;
 }
 
-function openCards(state: AppState): AppState {
-  if (lineCount(state) === 0) return state;
-  return { ...state, panelOpen: false, cards: { open: true, index: 0 } };
+function showCard(state: AppState, index: number): AppState {
+  return { ...state, cards: { ...state.cards, index: clampCardIndex(index, lineCount(state)) } };
 }
 
-function showCard(state: AppState, index: number): AppState {
-  if (!state.cards.open) return state;
-  return { ...state, cards: { open: true, index: clampCardIndex(index, lineCount(state)) } };
+function changeView(state: AppState, view: View): AppState {
+  const query = view === "home" ? "" : state.query;
+  return { ...state, view, query, howOpen: false, cards: { ...state.cards, index: 0 } };
 }
 
 function finishRun(state: AppState, lines: readonly Line[], lang: Lang): AppState {
@@ -97,7 +97,7 @@ function finishRun(state: AppState, lines: readonly Line[], lang: Lang): AppStat
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case "setView":
-      return { ...state, view: action.view, howOpen: false, cards: CLOSED_CARDS };
+      return changeView(state, action.view);
     case "setLevel":
       return { ...state, level: action.level };
     case "setPrefs":
@@ -114,10 +114,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, query: action.query };
     case "appendQuery":
       return { ...state, query: `${state.query} ${action.text}`.trim() };
-    case "openCards":
-      return openCards(state);
-    case "closeCards":
-      return { ...state, cards: CLOSED_CARDS };
+    case "setResultView":
+      return { ...state, cards: { ...state.cards, view: action.view } };
     case "showCard":
       return showCard(state, action.index);
     case "runStarted":
@@ -127,7 +125,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         status: "loading",
         runId: action.runId,
         howOpen: false,
-        cards: CLOSED_CARDS,
+        cards: { ...state.cards, index: 0 },
         result: { lines: [], original: action.original, lang: action.lang },
       };
     case "runFinished":

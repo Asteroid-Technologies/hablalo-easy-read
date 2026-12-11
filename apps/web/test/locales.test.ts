@@ -19,7 +19,9 @@ const UNUSED_PROTOTYPE_KEYS = [
   "f3d",
   "f4t",
   "f4d",
+  "loading",
 ];
+const REVISED_PROTOTYPE_KEYS = ["prev", "tagline", "go", "easyLbl", "demoNote"];
 const PLURAL_PROTOTYPE_KEY = "lines";
 const NEW_KEYS = [
   "lines_one",
@@ -33,6 +35,19 @@ const NEW_KEYS = [
   "sizeXLarge",
   "title",
   "noVoice",
+  "clear",
+  "view",
+  "list",
+  "cardOf",
+  "stepWrite",
+  "stepPictos",
+  "howSteps",
+  "how1",
+  "how2",
+  "how3",
+  "how4",
+  "how5",
+  "howPrivacy",
 ];
 
 type PrototypeTexts = Record<string, string | ((count: number) => string)>;
@@ -83,17 +98,17 @@ describe("locales", () => {
 
   it("pluralise the sentence counter", () => {
     const i18n = createI18n("es");
-    expect(i18n.t("lines", { count: 1 })).toBe("1 frase fácil");
-    expect(i18n.t("lines", { count: 4 })).toBe("4 frases fáciles");
-    expect(i18n.t("lines", { count: 1, lng: "en" })).toBe("1 easy sentence");
-    expect(i18n.t("lines", { count: 3, lng: "pt" })).toBe("3 frases fáceis");
+    expect(i18n.t("lines", { count: 1 })).toBe("1 frase simple");
+    expect(i18n.t("lines", { count: 4 })).toBe("4 frases simples");
+    expect(i18n.t("lines", { count: 1, lng: "en" })).toBe("1 simple sentence");
+    expect(i18n.t("lines", { count: 3, lng: "pt" })).toBe("3 frases simples");
   });
 
-  it("keep the prototype plural for zero sentences in every language", () => {
+  it("use the plural for zero sentences in every language", () => {
     const i18n = createI18n("es");
-    expect(i18n.t("lines", { count: 0 })).toBe("0 frases fáciles");
-    expect(i18n.t("lines", { count: 0, lng: "pt" })).toBe("0 frases fáceis");
-    expect(i18n.t("lines", { count: 0, lng: "en" })).toBe("0 easy sentences");
+    expect(i18n.t("lines", { count: 0 })).toBe("0 frases simples");
+    expect(i18n.t("lines", { count: 0, lng: "pt" })).toBe("0 frases simples");
+    expect(i18n.t("lines", { count: 0, lng: "en" })).toBe("0 simple sentences");
   });
 
   it("warn in every language when the browser cannot read aloud", () => {
@@ -113,6 +128,23 @@ describe("locales", () => {
     for (const lang of SUPPORTED_LANGS) expect(localeOf(lang)).not.toHaveProperty("back");
   });
 
+  it("name the previous card without clashing with the Back button", () => {
+    expect(SUPPORTED_LANGS.map((lang) => localeOf(lang).prev)).toEqual([
+      "Anterior",
+      "Anterior",
+      "Previous",
+    ]);
+  });
+
+  it("have no generic loading message, only the two steps", () => {
+    for (const lang of SUPPORTED_LANGS) expect(localeOf(lang)).not.toHaveProperty("loading");
+    const i18n = createI18n("es");
+    expect(i18n.t("stepWrite")).toBe("Paso 1 de 2: escribiendo frases simples…");
+    expect(i18n.t("stepPictos", { lng: "pt" })).toBe("Passo 2 de 2: procurando os pictogramas…");
+    expect(i18n.t("cardOf", { n: 2, count: 5, lng: "en" })).toBe("Card 2 of 5");
+    expect(i18n.t("cardOf", { n: 1, count: 1 })).toBe("Tarjeta 1 de 1");
+  });
+
   it("translate the calendar day used by the school example icon", () => {
     expect(SUPPORTED_LANGS.map((lang) => localeOf(lang).calendarDay)).toEqual([
       "LUN",
@@ -129,21 +161,16 @@ describe("locales", () => {
       const expected: Record<string, string> = {};
       for (const [key, value] of Object.entries(source)) {
         if (UNUSED_PROTOTYPE_KEYS.includes(key) || key === PLURAL_PROTOTYPE_KEY) continue;
+        if (REVISED_PROTOTYPE_KEYS.includes(key)) continue;
         if (typeof value === "string") expected[key] = value;
       }
       const locale = localeOf(lang);
       const migrated = Object.fromEntries(
-        Object.entries(locale).filter(([key]) => !NEW_KEYS.includes(key)),
+        Object.entries(locale).filter(
+          ([key]) => !NEW_KEYS.includes(key) && !REVISED_PROTOTYPE_KEYS.includes(key),
+        ),
       );
       expect(migrated).toEqual(expected);
-    });
-
-    it.each(SUPPORTED_LANGS)("%s keeps the prototype sentence counter for many lines", (lang) => {
-      const counter = prototype?.[lang][PLURAL_PROTOTYPE_KEY];
-      expect(typeof counter).toBe("function");
-      if (typeof counter !== "function") return;
-      const i18n = createI18n(lang);
-      for (const count of [2, 5, 14]) expect(i18n.t("lines", { count })).toBe(counter(count));
     });
   });
 });

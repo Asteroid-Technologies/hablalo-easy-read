@@ -1,17 +1,16 @@
 import { useTranslation } from "react-i18next";
-import { useCards } from "../hooks/useCards";
-import { CardsIcon, PrinterIcon, SpeakerIcon } from "../icons/ui";
+import { PrinterIcon, SpeakerIcon } from "../icons/ui";
 import { printPage } from "../lib/print";
 import { useAppState } from "../state/appContext";
 import { useSpeech, useSpeechStatus } from "../state/speechContext";
 import { LevelSwitch } from "./LevelSwitch";
+import { ViewSwitch } from "./ViewSwitch";
 
 export function ResultTools() {
   const { t } = useTranslation();
   const { result } = useAppState();
   const { speakLines, stop } = useSpeech();
   const { speaking } = useSpeechStatus();
-  const cards = useCards();
   const label = speaking ? t("stop") : t("listen");
   const reserved = speaking ? t("listen") : t("stop");
 
@@ -34,17 +33,6 @@ export function ResultTools() {
       <button
         type="button"
         className="tool"
-        onClick={(event) => {
-          event.currentTarget.focus();
-          cards.open();
-        }}
-      >
-        <CardsIcon />
-        <span>{t("cards")}</span>
-      </button>
-      <button
-        type="button"
-        className="tool"
         onClick={() => {
           printPage();
         }}
@@ -52,6 +40,7 @@ export function ResultTools() {
         <PrinterIcon />
         <span>{t("print")}</span>
       </button>
+      <ViewSwitch />
       <LevelSwitch />
     </div>
   );

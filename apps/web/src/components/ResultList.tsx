@@ -6,11 +6,17 @@ interface ResultListProps {
   readonly lines: readonly Line[];
   readonly lang: Lang;
   readonly activeIndex: number | null;
+  readonly hidden?: boolean;
 }
 
-export const ResultList = memo(function ResultList({ lines, lang, activeIndex }: ResultListProps) {
+export const ResultList = memo(function ResultList({
+  lines,
+  lang,
+  activeIndex,
+  hidden = false,
+}: ResultListProps) {
   return (
-    <ol className="easy" role="list" lang={lang}>
+    <ol className="easy" role="list" lang={lang} hidden={hidden}>
       {lines.map((line, index) => (
         <PictogramLine key={index} line={line} lang={lang} speaking={index === activeIndex} />
       ))}

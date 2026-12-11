@@ -10,11 +10,10 @@ One Cloudflare Worker, `hablalo-easy-reading`, serves both parts of the project:
 Page and API share the same origin, so the web calls `/api/simplify` directly: no `VITE_API_URL`, no CORS preflight.
 Everything is configured in [`apps/api/wrangler.jsonc`](../apps/api/wrangler.jsonc). See also [ADR 0007](adr/0007-one-worker-for-web-and-api.md).
 
-All URLs in this guide are placeholders: replace `<your-subdomain>` and `https://your-web.example.com` with your own.
+Apart from the demo below, all URLs in this guide are placeholders: replace `<your-subdomain>` and `https://your-web.example.com` with your own.
 
-> **Provisional demo.** The public demo at [https://hablalo-easy-reading.vercel.app/](https://hablalo-easy-reading.vercel.app/)
-> only hosts the web, without the API, so it always shows the basic version without AI. It will be replaced by the Worker URL.
->
+The public demo runs on this Worker: [https://hablalo-easy-reading.asteroidtechs.workers.dev](https://hablalo-easy-reading.asteroidtechs.workers.dev).
+
 > `prototype/DEPLOY.md` describes how the first prototype was deployed. It is only a historical reference.
 
 ## How it works
@@ -38,7 +37,7 @@ The account owner does these steps once in the Cloudflare dashboard:
 3. **Production branch:** `main`.
 4. **Non-production branch builds / preview builds:** disabled. Only `main` is deployed.
 5. **Root directory:** `/` (repository root).
-6. **Build command:** `corepack enable && pnpm install --frozen-lockfile && pnpm build`
+6. **Build command:** `pnpm install --frozen-lockfile && pnpm build` (Workers Builds already includes pnpm; Corepack is not needed)
 7. **Deploy command:** `pnpm --filter @hablalo/api exec wrangler deploy`
 8. **Build variables** (not secret): `NODE_VERSION=24` if the build log does not show Node 24.
    Check in the log that pnpm is the version of `packageManager` (`pnpm@11`).
@@ -144,7 +143,7 @@ If you add a new external origin (an image host, an API), add it to the CSP or t
 
 - `.env`, `.env.*`, `.dev.vars` and `.dev.vars.*` (except `.dev.vars.example`, which has no secrets).
 - `account_id`, API tokens, keys or certificates.
-- Real `workers.dev` subdomains or internal URLs in documentation; use placeholders.
+- Internal URLs, or `workers.dev` subdomains other than the public demo, in documentation; use placeholders.
 
 `.gitignore` already covers these files. The GitLab pipeline runs gitleaks on the whole history (job `gitleaks` in `.gitlab-ci.yml`).
 If the repository is published on GitHub, also enable secret scanning in **Settings → Code security**.

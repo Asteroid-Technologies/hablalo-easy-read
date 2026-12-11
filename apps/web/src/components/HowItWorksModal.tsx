@@ -10,6 +10,8 @@ import { useRun } from "../state/runContext";
 import { PictogramLine } from "./PictogramLine";
 import "./HowItWorksModal.css";
 
+const HOW_STEPS = ["how1", "how2", "how3", "how4", "how5"] as const;
+
 interface HowItWorksDialogProps {
   readonly example: Example;
   readonly lang: Lang;
@@ -57,6 +59,13 @@ function HowItWorksDialog({ example, lang }: HowItWorksDialogProps) {
         >
           <CloseIcon />
         </button>
+        <h2 className="how-title">{t("howSteps")}</h2>
+        <ol className="how-list" role="list">
+          {HOW_STEPS.map((key) => (
+            <li key={key}>{t(key)}</li>
+          ))}
+        </ol>
+        <p className="how-privacy">{t("howPrivacy")}</p>
         <div className="ex-card">
           <div className="lbl">{t("exampleLbl")}</div>
           <blockquote>“{example.text}”</blockquote>

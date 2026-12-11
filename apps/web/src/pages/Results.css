@@ -165,6 +165,24 @@ body.hc .tool:hover {
   padding: 0.4rem 0.8rem;
 }
 
+.tools .seg + .seg {
+  margin-left: 0;
+}
+
+.view-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 40px;
+}
+
+.view-switch svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
 .status {
   color: var(--muted);
   margin: 0.25rem 0 1rem;

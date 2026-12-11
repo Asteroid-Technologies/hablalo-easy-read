@@ -108,7 +108,7 @@ describe("A slow file that finishes after another run", () => {
     await user.click(screen.getByRole("button", { name: "Aviso de la escuela" }));
     const exampleText = screen.getByRole<HTMLTextAreaElement>("textbox").value;
     await waitFor(() => {
-      expect(document.querySelector("p.status")).toHaveTextContent("frases fáciles");
+      expect(document.querySelector("p.status")).toHaveTextContent("frases simples");
     });
     const status = document.querySelector("p.status")?.textContent;
 

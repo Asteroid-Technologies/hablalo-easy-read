@@ -8,6 +8,11 @@ export const statusLine = (page: Page): Locator => page.locator("p.status");
 export const resultItems = (page: Page): Locator => page.locator("main ol.easy > li");
 export const resultTexts = (page: Page): Locator => page.locator("main ol.easy > li > span");
 export const panel = (page: Page): Locator => page.locator("#panel");
+export const cardsView = (page: Page): Locator => page.locator("main section.cards-view");
+export const viewButton = (page: Page, key: "cards" | "list", lang: Lang = "es"): Locator =>
+  page
+    .getByRole("group", { name: msg(lang, "view"), exact: true })
+    .getByRole("button", { name: msg(lang, key), exact: true });
 export const panelButton = (page: Page, lang: Lang = "es"): Locator =>
   page.getByRole("button", { name: msg(lang, "a11y"), exact: true });
 
@@ -53,6 +58,12 @@ export async function runExample(page: Page, lang: Lang, index: number): Promise
   const chosen = example(lang, index);
   await page.getByRole("button", { name: chosen.label, exact: true }).click();
   await expectResultLines(page, lang, chosen.easy);
+}
+
+export async function showList(page: Page, lang: Lang = "es"): Promise<void> {
+  await viewButton(page, "list", lang).click();
+  await expect(viewButton(page, "list", lang)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("main ol.easy")).toBeVisible();
 }
 
 export async function submitText(page: Page, text: string): Promise<void> {

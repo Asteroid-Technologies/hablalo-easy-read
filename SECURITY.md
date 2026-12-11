@@ -48,13 +48,13 @@ In scope:
 
 Out of scope:
 
-- Cloudflare, Vercel, Workers AI or ARASAAC services themselves. Report those to their owners.
+- Cloudflare, Workers AI or ARASAAC services themselves. Report those to their owners.
 - Browser features such as speech recognition or online voices (see [`apps/web/README.md`](apps/web/README.md)).
 - Rate limit or AI quota exhaustion without another impact, and reports from automated scanners without a proof of impact.
 
 ## Privacy by design
 
-- The worker sends texts only to the AI model and returns the answer. It never stores nor logs them.
+- The Worker sends texts only to the AI model and returns the answer. It never stores nor logs them.
 - Worker `observability` is disabled in `apps/api/wrangler.jsonc`, there is no logger and ESLint forbids `console`.
 - Error responses only have an error code. They never include the text nor the AI error message.
 - The rate limit uses a SHA-256 hash of the client IP. The IP itself is never stored, logged nor returned.

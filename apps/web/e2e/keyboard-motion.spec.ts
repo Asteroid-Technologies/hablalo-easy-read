@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { openHome, openPanel, panel, runExample } from "./support/app";
+import { cardsView, openHome, openPanel, panel, runExample, showList } from "./support/app";
 import { EXAMPLES, msg } from "./support/i18n";
 
 interface FocusStop {
@@ -154,18 +154,23 @@ test.describe("E17 keyboard and visible focus", () => {
       msg("es", "a11y"),
       msg("es", "add"),
       "q",
+      msg("es", "clear"),
       msg("es", "mic"),
+      msg("es", "go"),
       msg("es", "listen"),
-      msg("es", "cards"),
       msg("es", "print"),
+      msg("es", "cards"),
+      msg("es", "list"),
       msg("es", "simple"),
       msg("es", "verySimple"),
+      msg("es", "prev"),
+      msg("es", "next"),
       msg("es", "original"),
     ]);
     expect(stops.filter((stop) => !stop.visible)).toEqual([]);
   });
 
-  test("Escape closes the menu, the panel, the dialog and the cards", async ({ page }) => {
+  test("Escape closes the menu, the panel and the dialog", async ({ page }) => {
     await openHome(page);
     await page.getByRole("button", { name: msg("es", "add"), exact: true }).click();
     await page.keyboard.press("Escape");
@@ -178,14 +183,32 @@ test.describe("E17 keyboard and visible focus", () => {
     await page.getByRole("button", { name: msg("es", "how"), exact: true }).click();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
 
-    await runExample(page, "es", 0);
-    await page
-      .locator(".tools")
-      .getByRole("button", { name: msg("es", "cards") })
-      .click();
+  test("the arrows move the cards only with the focus inside them", async ({ page }) => {
+    await openHome(page);
+    await runExample(page, "es", 1);
+    const counter = cardsView(page).locator('.counter [aria-hidden="true"]');
+    const total = String(EXAMPLES.es[1]?.easy.length ?? 0);
+    await page.keyboard.press("ArrowRight");
+    await expect(counter).toHaveText(`1 / ${total}`);
+
+    await cardsView(page)
+      .getByRole("button", { name: msg("es", "prev"), exact: true })
+      .focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(counter).toHaveText(`2 / ${total}`);
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect(counter).toHaveText(`2 / ${total}`);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(counter).toHaveText(`1 / ${total}`);
+
+    await page.locator("textarea#q").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(counter).toHaveText(`1 / ${total}`);
     await page.keyboard.press("Escape");
-    await expect(page.locator(".cards")).toHaveCount(0);
+    await expect(cardsView(page)).toBeVisible();
   });
 });
 
@@ -220,6 +243,7 @@ async function recordScrollBehavior(page: Page): Promise<void> {
 async function readAloudBehaviors(page: Page): Promise<string[]> {
   await openHome(page);
   await runExample(page, "es", 1);
+  await showList(page);
   await page
     .locator(".tools")
     .getByRole("button", { name: msg("es", "listen") })

@@ -96,7 +96,7 @@ The page never breaks when the AI is not available:
 - The browser reads PDF and TXT files locally with PDF.js, loaded on demand and served from the site.
 - Preferences are saved in `localStorage["her-prefs"]`. No cookies, no analytics, no CDNs.
 - The Content Security Policy only allows this site and ARASAAC, so the page cannot load scripts or send data anywhere else.
-- The only third-party requests are the simplify API and ARASAAC. Dictation and online voices are browser features
+- The only external service the page calls is ARASAAC. Dictation and online voices are browser features
   (see [`apps/web/README.md`](../apps/web/README.md)).
 
 ## Decisions

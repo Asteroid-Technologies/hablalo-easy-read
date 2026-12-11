@@ -83,7 +83,7 @@ describe("Reading toast", () => {
     expect(toast()).toHaveTextContent("");
     await slow.finish("Texto que llegó tarde.");
     expect(screen.getByRole("textbox")).not.toHaveValue("Texto que llegó tarde.");
-    expect(document.querySelector("p.status")).toHaveTextContent("2 frases fáciles");
+    expect(document.querySelector("p.status")).toHaveTextContent("2 frases simples");
   });
 
   it("does not hide a later aiDown message", async () => {
@@ -97,7 +97,7 @@ describe("Reading toast", () => {
     const slow = slowTextFile();
     await user.upload(fileInput(), slow.file);
     await user.type(screen.getByRole("textbox"), "Otro texto");
-    await user.click(screen.getByRole("button", { name: "Hacerlo fácil" }));
+    await user.click(screen.getByRole("button", { name: "Simplificar" }));
     await act(async () => {
       answer({ lines: [], lang: "es", source: "basic", aiDown: true });
       await Promise.resolve();

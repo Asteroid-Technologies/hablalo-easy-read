@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-const OVERLAYS = "#panel:not([hidden]), .modal, .menu:not([hidden]), .cards";
+const OVERLAYS = "#panel:not([hidden]), .modal, .menu:not([hidden])";
 const TOLERANCE_PX = 0.5;
 
 export function horizontalOverflow(page: Page): Promise<string[]> {
