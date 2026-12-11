@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest an idea to make texts easier to read.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your idea.
+        **Do not paste personal or sensitive texts.** Use a made-up example.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: Who has this problem, and in which situation?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you propose?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Easy-read text (AI)
+        - Pictograms
+        - Web page
+        - Accessibility
+        - Languages (es, pt, en)
+        - API
+        - Documentation
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Accessibility impact
+      description: How does it work with the keyboard, a screen reader, high contrast or large text?

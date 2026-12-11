@@ -21,7 +21,7 @@ variables:
 .pnpm:
   before_script:
     - node --version
-    - corepack enable
+    - npm install -g pnpm
     - pnpm --version
     - pnpm install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
   cache:

@@ -20,7 +20,7 @@ Workers AI only runs on Cloudflare, so a real simplification needs `dev` and a l
 
 The Worker also serves the web build (`apps/web/dist`) as Static Assets: run `pnpm build` first and open
 `http://127.0.0.1:8787/`. Only `/api/*` runs the Worker; any other path returns the page (SPA).
-Deploy steps are in [`DEPLOY.md`](../../DEPLOY.md).
+Deploy steps are in [`docs/deployment.md`](../../docs/deployment.md).
 
 ## Variables
 
