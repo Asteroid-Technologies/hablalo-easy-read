@@ -76,6 +76,14 @@ body.hc .btn:not(.primary):hover {
   color: var(--accent-ink);
 }
 
+.seg button:hover:not([aria-pressed="true"]) {
+  background: var(--hover);
+}
+
+body.hc .seg button:hover:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
 .seg button:focus-visible {
   outline-offset: -3px;
   border-radius: 8px;

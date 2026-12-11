@@ -20,14 +20,10 @@ The project does not publish versions yet; every change is listed under `[Unrele
   accessibility panel (text size, high contrast, dark mode, easier-to-read font, voice speed) and interface in es, pt and en.
 - **Quality and CI:** Vitest unit tests in every package, Playwright end-to-end tests with mocked network and axe-core checks,
   GitLab CI with lint, format check, typecheck, tests, build, gitleaks and Chromium e2e at 390 and 1280 px.
+  The CI installs pnpm with npm instead of Corepack.
 - **Deployment:** one Cloudflare Worker serves the web (Static Assets) and the API, deployed by Workers Builds from `main`.
-  CORS only allows the Worker's own origin by default. Provisional demo of the web on Vercel, without AI.
+  CORS only allows the Worker's own origin by default. Public demo at https://hablalo-easy-reading.asteroidtechs.workers.dev.
 - **Security headers:** Content Security Policy and other headers for the web in `apps/web/public/_headers`; Zod runs in `jitless` mode.
-- **Open source release:** bilingual README, Apache License 2.0 text, updated `NOTICE`, contributing guide, security policy,
+- **Open source release:** bilingual README, Apache License 2.0 text, `NOTICE` with Asteroid Technologies as copyright holder, contributing guide, security policy,
   code of conduct, this changelog, GitHub issue and pull request templates, and documentation in `docs/`
   (architecture, API, decision records, deployment).
-
-### Changed
-
-- CI installs pnpm directly instead of using Corepack.
-- `NOTICE`: the copyright holder is Asteroid Technologies.

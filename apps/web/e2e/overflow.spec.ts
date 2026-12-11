@@ -1,6 +1,14 @@
 import type { Page } from "@playwright/test";
 import { expect, test, type StoredPrefs } from "./fixtures";
-import { expectResultLines, openHome, openPanel, panel, waitForFonts } from "./support/app";
+import {
+  cardsView,
+  expectResultLines,
+  openHome,
+  openPanel,
+  panel,
+  showList,
+  waitForFonts,
+} from "./support/app";
 import { example, msg, type Lang } from "./support/i18n";
 import { horizontalOverflow } from "./support/layout";
 
@@ -34,7 +42,7 @@ async function expectNoOverflow(page: Page, state: string): Promise<void> {
 }
 
 async function walkStates(page: Page, lang: Lang): Promise<void> {
-  const button = (key: "add" | "how" | "tryThis" | "cards") =>
+  const button = (key: "add" | "how" | "tryThis") =>
     page.getByRole("button", { name: msg(lang, key), exact: true });
 
   await openHome(page);
@@ -55,18 +63,15 @@ async function walkStates(page: Page, lang: Lang): Promise<void> {
   await expectNoOverflow(page, "modal");
   await button("tryThis").click();
   await expectResultLines(page, lang, example(lang, 0).easy);
-  await expectNoOverflow(page, "results");
+  await expect(cardsView(page)).toBeVisible();
+  await expectNoOverflow(page, "results cards");
 
   await openPanel(page, lang);
   await expectNoOverflow(page, "results + panel");
   await page.keyboard.press("Escape");
 
-  await page
-    .locator(".tools")
-    .getByRole("button", { name: msg(lang, "cards") })
-    .click();
-  await expect(page.locator(".cards")).toBeVisible();
-  await expectNoOverflow(page, "cards");
+  await showList(page, lang);
+  await expectNoOverflow(page, "results list");
 }
 
 test.describe("E19 no horizontal overflow", () => {
@@ -77,7 +82,7 @@ test.describe("E19 no horizontal overflow", () => {
       test.describe(`${String(width)}x${String(height)} ${set.name}`, () => {
         test.use({ viewport: { width, height }, prefs: set.prefs });
 
-        test("home, menu, panel, dialog, results and cards fit", async ({ page }) => {
+        test("home, menu, panel, dialog, cards and list fit", async ({ page }) => {
           await walkStates(page, set.prefs.lang ?? "es");
         });
       });

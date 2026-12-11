@@ -1,19 +1,15 @@
-.cards {
-  position: fixed;
-  inset: 0;
-  background: var(--bg);
-  z-index: 50;
+.cards-view {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 1.5rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  gap: 1rem;
 }
 
 .card {
   width: min(560px, 100%);
+  min-height: 20rem;
+  justify-content: center;
+  background: var(--box);
   border: 2px solid var(--border);
   border-radius: 28px;
   padding: 2rem;
@@ -22,22 +18,24 @@
   align-items: center;
   gap: 1.5rem;
   text-align: center;
-  flex-shrink: 0;
-  margin-top: auto;
   container-type: inline-size;
+}
+
+.card.speaking {
+  border-color: var(--accent);
 }
 
 .card .pictos {
   gap: 1rem;
   justify-content: center;
+  flex-wrap: nowrap;
 }
 
 .card .picto {
-  width: min(220px, 38vw, 30vh);
-  height: min(220px, 38vw, 30vh);
-  width: min(220px, 38vw, 30svh, calc((100cqi - 1rem) / 2));
-  height: min(220px, 38vw, 30svh, calc((100cqi - 1rem) / 2));
+  width: min(160px, calc((100cqi - 1rem) / 2));
+  height: min(160px, calc((100cqi - 1rem) / 2));
   border-radius: 22px;
+  font-size: 3rem;
 }
 
 .card p {
@@ -48,38 +46,48 @@
 }
 
 .cards-nav {
-  display: flex;
+  width: min(560px, 100%);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   gap: 1rem;
   align-items: center;
-  margin-top: 1.5rem;
-  margin-bottom: auto;
-  flex-shrink: 0;
 }
 
 .cards-nav .btn {
-  min-width: 120px;
+  min-width: 0;
+  white-space: normal;
 }
 
-.cards .close {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 1;
-  background: var(--bg);
+.cards-nav .btn:first-child {
+  justify-self: start;
 }
 
-.cards .close:hover {
-  background: var(--hover);
+.cards-nav .btn.primary {
+  justify-self: end;
 }
 
 .counter {
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 @media (max-width: 560px) {
   .card {
     padding: 1.25rem;
     border-radius: 22px;
+    min-height: 15rem;
+    gap: 1rem;
+  }
+
+  .card .pictos {
+    gap: 0.75rem;
+  }
+
+  .card .picto {
+    width: min(110px, calc((100cqi - 0.75rem) / 2));
+    height: min(110px, calc((100cqi - 0.75rem) / 2));
+    font-size: 2.25rem;
   }
 
   .card p {
@@ -87,13 +95,24 @@
   }
 
   .cards-nav {
-    width: min(560px, 100%);
-    flex-wrap: wrap;
-    justify-content: center;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
   }
 
-  .cards-nav .btn {
-    flex: 1 1 0;
-    min-width: max-content;
+  .cards-nav .counter {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .cards-nav .btn:first-child,
+  .cards-nav .btn.primary {
+    justify-self: stretch;
+  }
+}
+
+@media (forced-colors: active) {
+  .card.speaking {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
   }
 }

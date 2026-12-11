@@ -13,6 +13,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - Node.js 24 (see `.nvmrc`) and pnpm 11 (`packageManager` in `package.json`).
 - For the API with real AI: a free Cloudflare account and `npx wrangler login`. Not needed for the tests.
+- Copy `apps/api/.dev.vars.example` to `apps/api/.dev.vars` (ignored by git), so the local web can call the local API.
 
 ```bash
 pnpm install
@@ -40,7 +41,7 @@ pnpm lint
 pnpm format:check            # fix with: pnpm exec prettier --write <files>
 pnpm typecheck
 pnpm test
-pnpm --filter @hablalo/web build
+pnpm build
 pnpm e2e                     # first time: pnpm --filter @hablalo/web e2e:install
 ```
 
@@ -68,8 +69,8 @@ Accessibility is a requirement, not an extra:
 
 - The texts users write are private. Never store, log or return them in errors. The API has no logger and ESLint forbids `console`.
 - No CDNs and no third-party requests besides the simplify API and ARASAAC. Fonts and the PDF.js worker are served from the site.
-- Never commit `.env`, `.env.*`, `.dev.vars` or any key or token. Only `apps/api/.dev.vars.example` with empty values.
-- CI runs [gitleaks](https://github.com/gitleaks/gitleaks) on the whole history.
+- Never commit `.env`, `.env.*`, `.dev.vars` or any key or token. Only `apps/api/.dev.vars.example`, which has no secrets.
+- The GitLab CI runs [gitleaks](https://github.com/gitleaks/gitleaks) on the whole history.
 
 ## Licenses
 

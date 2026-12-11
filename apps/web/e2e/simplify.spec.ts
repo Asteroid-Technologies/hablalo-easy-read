@@ -30,7 +30,8 @@ test.describe("E5 simplify with the AI", () => {
     const held = simplify.holdThenRespond(AI_LINES);
     await openHome(page);
     await submitText(page, FREE_TEXT);
-    await expect(statusLine(page)).toHaveText(msg("es", "loading"));
+    await expect(statusLine(page)).toHaveText(msg("es", "stepWrite"));
+    await expect(page.locator("main section.cards-view")).toHaveCount(0);
     held.release();
     await expectResultLines(page, "es", AI_LINES);
     await waitForPictograms(page, page.locator("main ol.easy"));
@@ -44,6 +45,31 @@ test.describe("E5 simplify with the AI", () => {
     expect(url.pathname).toBe("/api/simplify");
     expect(url.search).toBe("");
     await expect(toast(page)).toBeEmpty();
+  });
+});
+
+test.describe("E5 loading steps", () => {
+  test("shows the pictogram step on the first card until ARASAAC answers", async ({
+    page,
+    simplify,
+  }) => {
+    simplify.respondWith(AI_LINES);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/^https:\/\/api\.arasaac\.org\//, async (route) => {
+      await gate;
+      await route.fallback();
+    });
+    await openHome(page);
+    await submitText(page, FREE_TEXT);
+    await expect(statusLine(page)).toHaveText(msg("es", "stepPictos"));
+    await expect(page.locator("main section.cards-view .card p")).toHaveText(
+      AI_LINES[0]?.text ?? "",
+    );
+    release();
+    await expectResultLines(page, "es", AI_LINES);
   });
 });
 

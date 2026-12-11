@@ -22,7 +22,7 @@ describe("appReducer", () => {
       result: null,
       status: "idle",
       runId: 0,
-      cards: { open: false, index: 0 },
+      cards: { view: "cards", index: 0 },
     });
   });
 
@@ -75,14 +75,19 @@ describe("appReducer", () => {
     expect(appReducer(initial, { type: "runFinished", runId: 0, lines, lang: "es" })).toBe(initial);
   });
 
-  it("goes back home keeping the query, the result and the level", () => {
+  it("goes back home with an empty query, keeping the result and the level", () => {
     const started = appReducer(
       { ...initial, query: "Texto", level: "very" },
       { type: "runStarted", runId: 1, original: "Texto", lang: "es" },
     );
     const home = appReducer(started, { type: "setView", view: "home" });
-    expect(home).toMatchObject({ view: "home", query: "Texto", level: "very" });
+    expect(home).toMatchObject({ view: "home", query: "", level: "very" });
     expect(home.result).toBe(started.result);
+  });
+
+  it("keeps the query when the view changes to results", () => {
+    const typed = { ...initial, query: "Texto" };
+    expect(appReducer(typed, { type: "setView", view: "results" }).query).toBe("Texto");
   });
 
   it("handles every action without mutating the previous state", () => {
@@ -120,34 +125,40 @@ describe("cards state", () => {
     expect(clampCardIndex(5, 1)).toBe(0);
   });
 
-  it("does not open without lines", () => {
-    expect(appReducer(started, { type: "openCards" })).toBe(started);
+  it("shows the cards first and moves with clamp", () => {
+    expect(done.cards).toEqual({ view: "cards", index: 0 });
+    expect(appReducer(done, { type: "showCard", index: 2 }).cards).toEqual({
+      view: "cards",
+      index: 2,
+    });
+    expect(appReducer(done, { type: "showCard", index: 9 }).cards.index).toBe(2);
+    expect(appReducer(done, { type: "showCard", index: -4 }).cards.index).toBe(0);
+    expect(appReducer(started, { type: "showCard", index: 1 }).cards.index).toBe(0);
   });
 
-  it("opens on the first card, moves with clamp and closes", () => {
-    const opened = appReducer(done, { type: "openCards" });
-    expect(opened.cards).toEqual({ open: true, index: 0 });
-    expect(appReducer(opened, { type: "showCard", index: 2 }).cards.index).toBe(2);
-    expect(appReducer(opened, { type: "showCard", index: 9 }).cards.index).toBe(2);
-    expect(appReducer(opened, { type: "showCard", index: -4 }).cards.index).toBe(0);
-    expect(appReducer(opened, { type: "closeCards" }).cards).toEqual({ open: false, index: 0 });
+  it("switches between cards and list keeping the card", () => {
+    const third = appReducer(done, { type: "showCard", index: 2 });
+    const list = appReducer(third, { type: "setResultView", view: "list" });
+    expect(list.cards).toEqual({ view: "list", index: 2 });
+    expect(appReducer(list, { type: "setResultView", view: "cards" }).cards).toEqual({
+      view: "cards",
+      index: 2,
+    });
   });
 
-  it("ignores showCard while closed", () => {
-    expect(appReducer(done, { type: "showCard", index: 1 })).toBe(done);
-  });
-
-  it("closes the cards when a new run starts or the view changes", () => {
-    const opened = appReducer(done, { type: "openCards" });
+  it("keeps the chosen view and goes back to the first card on a new run or view change", () => {
+    const list = appReducer(appReducer(done, { type: "showCard", index: 2 }), {
+      type: "setResultView",
+      view: "list",
+    });
     expect(
-      appReducer(opened, { type: "runStarted", runId: 2, original: "y", lang: "es" }).cards.open,
-    ).toBe(false);
-    expect(appReducer(opened, { type: "setView", view: "home" }).cards.open).toBe(false);
-  });
-
-  it("closes the accessibility panel when the cards open", () => {
-    const withPanel = appReducer(done, { type: "togglePanel" });
-    expect(appReducer(withPanel, { type: "openCards" }).panelOpen).toBe(false);
+      appReducer(list, { type: "runStarted", runId: 2, original: "y", lang: "es" }).cards,
+    ).toEqual({ view: "list", index: 0 });
+    expect(appReducer(list, { type: "setView", view: "home" }).cards).toEqual({
+      view: "list",
+      index: 0,
+    });
+    expect(appReducer(list, { type: "setLevel", level: "very" }).cards.view).toBe("list");
   });
 });
 

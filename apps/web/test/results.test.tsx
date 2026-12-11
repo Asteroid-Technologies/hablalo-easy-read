@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EXAMPLES } from "../src/lib/examples";
 import { DEFAULT_PREFS } from "../src/lib/prefs";
 import type { SimplifyOutcome } from "../src/lib/simplify";
+import { PICTOGRAM_WAIT_MS } from "../src/hooks/usePictogramProgress";
 import { createSimplifier } from "../src/lib/simplifyService";
 import { TOAST_DURATION_MS } from "../src/state/toastContext";
 import { jsonResponse, mockGlobalFetch, sentBody, simplifyCalls } from "./apiHelpers";
@@ -12,6 +13,13 @@ import { renderApp } from "./renderApp";
 
 const OWN_TEXT =
   "El centro de salud atenderá solamente por la mañana durante enero. Pedí tu turno por teléfono.";
+const STEP_WRITE = "Paso 1 de 2: escribiendo frases simples…";
+const STEP_PICTOS = "Paso 2 de 2: buscando los pictogramas…";
+const PICTOGRAM_LINES = [
+  { text: "La feria abre el sábado.", keywords: ["feria-etapas"] },
+  { text: "Hay juegos.", keywords: ["svg:calendar"] },
+];
+const SLOW_PICTOGRAM_LINES = [{ text: "Hay música.", keywords: ["musica-lenta"] }];
 const AI_LINES = [
   { text: "El centro de salud abre a la mañana.", keywords: [] },
   { text: "Pedí turno por teléfono.", keywords: [] },
@@ -65,7 +73,7 @@ describe("Results from an example", () => {
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
     expect(status()).toHaveFocus();
     await waitFor(() => {
-      expect(status()).toHaveTextContent("2 frases fáciles");
+      expect(status()).toHaveTextContent("2 frases simples");
     });
 
     expect(lineTexts()).toEqual(linesOf("es", 0, "easy"));
@@ -79,7 +87,7 @@ describe("Results from an example", () => {
     expect(document.querySelector(".actions")).toBeNull();
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
 
-    const results = screen.getByRole("region", { name: "Lectura fácil" });
+    const results = screen.getByRole("region", { name: "Texto simplificado" });
     expect(results).toHaveClass("results");
     expect(results).not.toHaveAttribute("aria-live");
     expect(status()).toHaveAttribute("aria-live", "polite");
@@ -88,7 +96,7 @@ describe("Results from an example", () => {
     expect(results.querySelector("details.orig p")).toHaveTextContent(EXAMPLES.es[0]?.text ?? "");
     expect(within(results).getByText("Ver texto original").tagName).toBe("SUMMARY");
     expect(results.querySelector("p.note")).toHaveTextContent(
-      "Lectura fácil generada con IA. Revisá siempre la información importante.",
+      "Texto simplificado con IA. Revisá siempre la información importante.",
     );
     expect(results.querySelector(".picto svg text")).toHaveTextContent("LUN");
   });
@@ -120,7 +128,7 @@ describe("Results from an example", () => {
     const user = userEvent.setup();
     renderApp("es");
     await user.click(screen.getByRole("button", { name: "Aviso de la escuela" }));
-    for (const name of ["Escuchar", "Tarjetas", "Imprimir"]) {
+    for (const name of ["Escuchar", "Imprimir"]) {
       const tool = screen.getByRole("button", { name });
       expect(tool).toHaveClass("tool");
       expect(tool).not.toHaveAttribute("aria-disabled");
@@ -146,7 +154,7 @@ describe("Results from an example", () => {
     await waitFor(() => {
       expect(lineTexts()).toEqual(linesOf("es", 1, "very"));
     });
-    expect(status()).toHaveTextContent("5 frases fáciles");
+    expect(status()).toHaveTextContent("5 frases simples");
   });
 
   it("finds an example written in another language, ignoring extra spaces", async () => {
@@ -158,13 +166,13 @@ describe("Results from an example", () => {
     await waitFor(() => {
       expect(lineTexts()).toEqual(linesOf("es", 0, "easy"));
     });
-    expect(status()).toHaveTextContent("2 easy sentences");
+    expect(status()).toHaveTextContent("2 simple sentences");
     expect(document.querySelector("ol.easy")).toHaveAttribute("lang", "es");
     expect(document.querySelector(".picto svg text")).toHaveTextContent("LUN");
     expect(simplifyCalls()).toHaveLength(0);
   });
 
-  it("goes back home with the small logo, keeping the text and focusing the box", async () => {
+  it("goes back home with the small logo, with an empty box and the focus in it", async () => {
     const user = userEvent.setup();
     renderApp("es");
     await user.click(screen.getByRole("button", { name: "Aviso de vacunas" }));
@@ -172,7 +180,7 @@ describe("Results from an example", () => {
 
     expect(document.body).not.toHaveClass("has-results");
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(queryBox()).toHaveValue(EXAMPLES.es[2]?.text);
+    expect(queryBox()).toHaveValue("");
     expect(queryBox()).toHaveFocus();
   });
 
@@ -186,7 +194,7 @@ describe("Results from an example", () => {
     expect(queryBox()).toHaveFocus();
   });
 
-  it("shows a Volver button before the logo that goes home with the text and focus", async () => {
+  it("shows a Volver button before the logo that goes home with an empty box and focus", async () => {
     const user = userEvent.setup();
     renderApp("es");
     await user.click(screen.getByRole("button", { name: "Aviso de vacunas" }));
@@ -205,21 +213,23 @@ describe("Results from an example", () => {
 
     expect(document.body).not.toHaveClass("has-results");
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(queryBox()).toHaveValue(EXAMPLES.es[2]?.text);
+    expect(queryBox()).toHaveValue("");
     expect(queryBox()).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Borrar el texto" })).toBeNull();
   });
 
   it("cancels a pending run with Volver and stays home", async () => {
     const user = userEvent.setup();
     mockGlobalFetch(() => new Promise(() => undefined));
     renderApp("es");
-    await user.type(queryBox(), OWN_TEXT);
+    await user.click(queryBox());
+    await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
-    expect(status()).toHaveTextContent("Haciéndolo fácil…");
+    expect(status()).toHaveTextContent(STEP_WRITE);
     await user.click(screen.getByRole("button", { name: "Volver" }));
 
     expect(document.body).not.toHaveClass("has-results");
-    expect(queryBox()).toHaveValue(OWN_TEXT);
+    expect(queryBox()).toHaveValue("");
     expect(queryBox()).toHaveFocus();
   });
 
@@ -242,7 +252,7 @@ describe("Results from an example", () => {
     const { i18n } = renderApp("es");
     await user.click(screen.getByRole("button", { name: "Aviso de la escuela" }));
     await waitFor(() => {
-      expect(status()).toHaveTextContent("2 frases fáciles");
+      expect(status()).toHaveTextContent("2 frases simples");
     });
 
     await act(async () => {
@@ -252,7 +262,7 @@ describe("Results from an example", () => {
       expect(lineTexts()).toEqual(linesOf("pt", 0, "easy"));
     });
     expect(queryBox()).toHaveValue(EXAMPLES.pt[0]?.text);
-    expect(status()).toHaveTextContent("2 frases fáceis");
+    expect(status()).toHaveTextContent("2 frases simples");
     expect(document.querySelector("details.orig p")).toHaveTextContent(EXAMPLES.pt[0]?.text ?? "");
     expect(document.querySelector(".picto svg text")).toHaveTextContent("SEG");
     expect(fetch).not.toHaveBeenCalled();
@@ -309,14 +319,15 @@ describe("Results from the AI", () => {
       return jsonResponse({ lines: AI_LINES });
     });
     renderApp("es");
-    await user.type(queryBox(), OWN_TEXT);
+    await user.click(queryBox());
+    await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
 
-    expect(status()).toHaveTextContent("Haciéndolo fácil…");
+    expect(status()).toHaveTextContent(STEP_WRITE);
     expect(lineTexts()).toEqual([]);
     release();
     await waitFor(() => {
-      expect(status()).toHaveTextContent("2 frases fáciles");
+      expect(status()).toHaveTextContent("2 frases simples");
     });
     expect(lineTexts()).toEqual(AI_LINES.map((line) => line.text));
     expect(simplifyCalls()).toHaveLength(1);
@@ -329,26 +340,102 @@ describe("Results from the AI", () => {
     queryBox().focus();
     await user.keyboard("{Enter}");
     await waitFor(() => {
-      expect(status()).toHaveTextContent("2 frases fáciles");
+      expect(status()).toHaveTextContent("2 frases simples");
     });
     expect(simplifyCalls()).toHaveLength(1);
     expect(toast()).toHaveTextContent("");
+  });
+
+  it("announces the writing step, the pictogram step and then the sentences", async () => {
+    const user = userEvent.setup();
+    let releaseAi: () => void = () => undefined;
+    let releasePictograms: () => void = () => undefined;
+    const aiGate = new Promise<void>((resolve) => {
+      releaseAi = resolve;
+    });
+    const pictogramGate = new Promise<void>((resolve) => {
+      releasePictograms = resolve;
+    });
+    mockGlobalFetch(async (url) => {
+      if (url === "/api/simplify") {
+        await aiGate;
+        return jsonResponse({ lines: PICTOGRAM_LINES });
+      }
+      await pictogramGate;
+      return jsonResponse([], 404);
+    });
+    renderApp("es");
+    await user.click(queryBox());
+    await user.paste(OWN_TEXT);
+    await user.keyboard("{Enter}");
+
+    expect(status()).toHaveTextContent(STEP_WRITE);
+    const announced: string[] = [status().textContent];
+    const observer = new MutationObserver(() => {
+      announced.push(status().textContent);
+    });
+    observer.observe(status(), { childList: true, characterData: true, subtree: true });
+    releaseAi();
+    await waitFor(() => {
+      expect(status()).toHaveTextContent(STEP_PICTOS);
+    });
+    expect(lineTexts()).toEqual(PICTOGRAM_LINES.map((line) => line.text));
+    expect(document.querySelector(".card .picto")).toHaveTextContent("F");
+
+    releasePictograms();
+    await waitFor(() => {
+      expect(status()).toHaveTextContent("2 frases simples");
+    });
+    observer.disconnect();
+    expect(status()).toHaveAttribute("aria-live", "polite");
+    expect(status()).toHaveAttribute("aria-atomic", "true");
+    expect(announced.filter((text, index) => text !== announced[index - 1])).toEqual([
+      STEP_WRITE,
+      STEP_PICTOS,
+      "2 frases simples",
+    ]);
+  });
+
+  it("shows the sentences after 10 s when the pictograms do not answer", async () => {
+    vi.useFakeTimers();
+    mockGlobalFetch((url) =>
+      url === "/api/simplify"
+        ? Promise.resolve(jsonResponse({ lines: SLOW_PICTOGRAM_LINES }))
+        : new Promise(() => undefined),
+    );
+    renderApp("es");
+    fireEvent.change(queryBox(), { target: { value: OWN_TEXT } });
+    fireEvent.keyDown(queryBox(), { key: "Enter" });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(status()).toHaveTextContent(STEP_PICTOS);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(PICTOGRAM_WAIT_MS - 1);
+    });
+    expect(status()).toHaveTextContent(STEP_PICTOS);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(status()).toHaveTextContent("1 frase simple");
   });
 
   it("translates the interface on a language change without asking again", async () => {
     const user = userEvent.setup();
     answerWithAi();
     const { i18n } = renderApp("es");
-    await user.type(queryBox(), OWN_TEXT);
+    await user.click(queryBox());
+    await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
     await waitFor(() => {
-      expect(status()).toHaveTextContent("2 frases fáciles");
+      expect(status()).toHaveTextContent("2 frases simples");
     });
 
     await act(async () => {
       await i18n.changeLanguage("pt");
     });
-    expect(status()).toHaveTextContent("2 frases fáceis");
+    expect(status()).toHaveTextContent("2 frases simples");
     expect(screen.getByRole("button", { name: "Ouvir" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Nível de leitura" })).toBeInTheDocument();
     expect(screen.getByText("Ver texto original")).toBeInTheDocument();
@@ -398,7 +485,7 @@ describe("Results from the AI", () => {
     await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
     await waitFor(() => {
-      expect(status()).toHaveTextContent("2 frases fáciles");
+      expect(status()).toHaveTextContent("2 frases simples");
     });
     expect(toast()).toHaveTextContent("");
     expect(simplifyCalls()).toHaveLength(0);
@@ -409,7 +496,7 @@ describe("Results from the AI", () => {
     renderApp("es", DEFAULT_PREFS, { simplifier: createSimplifier("") });
     await user.type(queryBox(), "Hola{Enter}");
     await waitFor(() => {
-      expect(status()).toHaveTextContent("0 frases fáciles");
+      expect(status()).toHaveTextContent("0 frases simples");
     });
     expect(document.querySelector("ol.easy")).toBeEmptyDOMElement();
   });
@@ -465,7 +552,7 @@ describe("Run order", () => {
       await Promise.resolve();
     });
     expect(lineTexts()).toEqual(["Segundo."]);
-    expect(status()).toHaveTextContent("1 frase fácil");
+    expect(status()).toHaveTextContent("1 frase simple");
     expect(toast()).toHaveTextContent("");
     expect(document.querySelector("details.orig p")).toHaveTextContent("Segundo texto.");
   });
@@ -479,7 +566,7 @@ describe("Run order", () => {
     await user.keyboard("{Enter}");
 
     await waitFor(() => {
-      expect(status()).toHaveTextContent("2 frases fáciles");
+      expect(status()).toHaveTextContent("2 frases simples");
     });
     expect(lineTexts()).toEqual([
       "El centro de salud atenderá solamente por la mañana durante enero.",

@@ -29,10 +29,10 @@ describe("createI18n", () => {
   it("sets html[lang] and the translated title on start and on change", async () => {
     const i18n = createI18n("pt");
     expect(document.documentElement.lang).toBe("pt");
-    expect(document.title).toBe("Háblalo Easy Read · Leitura fácil com pictogramas");
+    expect(document.title).toBe("Háblalo Easy Read · Texto simplificado com pictogramas");
 
     await i18n.changeLanguage("en");
     expect(document.documentElement.lang).toBe("en");
-    expect(document.title).toBe("Háblalo Easy Read · Easy read with pictograms");
+    expect(document.title).toBe("Háblalo Easy Read · Simplified text with pictograms");
   });
 });

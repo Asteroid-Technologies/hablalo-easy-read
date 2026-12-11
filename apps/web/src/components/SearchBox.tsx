@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAutoGrow } from "../hooks/useAutoGrow";
 import { useDictation } from "../hooks/useDictation";
 import { useMediaQuery } from "../hooks/useMediaQuery";
-import { CameraIcon, MicIcon } from "../icons/ui";
+import { CameraIcon, CloseIcon, MicIcon, SendIcon } from "../icons/ui";
 import { QUERY_INPUT_ID } from "../lib/focus";
 import { useAppDispatch, useAppState } from "../state/appContext";
 import { useRun } from "../state/runContext";
@@ -31,6 +31,11 @@ export function SearchBox({ variant }: SearchBoxProps) {
 
   const submit = () => {
     run({ text: query });
+  };
+
+  const clear = () => {
+    dispatch({ type: "setQuery", query: "" });
+    textareaRef.current?.focus();
   };
 
   return (
@@ -62,6 +67,17 @@ export function SearchBox({ variant }: SearchBoxProps) {
             submit();
           }}
         />
+        {query !== "" && (
+          <button
+            type="button"
+            className="icon-btn clear"
+            aria-label={t("clear")}
+            title={t("clear")}
+            onClick={clear}
+          >
+            <CloseIcon />
+          </button>
+        )}
         <button
           type="button"
           className="icon-btn mic"
@@ -81,6 +97,11 @@ export function SearchBox({ variant }: SearchBoxProps) {
         >
           <CameraIcon />
         </button>
+        {variant !== "home" && (
+          <button type="submit" className="icon-btn send" aria-label={t("go")} title={t("go")}>
+            <SendIcon />
+          </button>
+        )}
       </div>
       {variant === "home" && (
         <div className="actions">

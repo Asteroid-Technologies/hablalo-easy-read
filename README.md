@@ -27,10 +27,7 @@ If the AI is not available, the page still works with a basic simplification.
 
 ### Demo
 
-[https://hablalo-easy-reading.vercel.app/](https://hablalo-easy-reading.vercel.app/)
-
-> Provisional demo: for now it only shows the basic version, without AI.
-> The full version, with AI, will run on the Cloudflare Worker (see the [deployment guide](docs/deployment.md)).
+[https://hablalo-easy-reading.asteroidtechs.workers.dev](https://hablalo-easy-reading.asteroidtechs.workers.dev)
 
 ![Háblalo Easy Read results page: the Spanish text "La escuela permanecerá cerrada el lunes debido a trabajos programados de mantenimiento del edificio." becomes two easy sentences, "No hay escuela el lunes." and "Están arreglando el edificio.": the first with pictograms of a calendar and a closed school, the second with a wrench.](docs/assets/screenshot-results.png)
 
@@ -110,10 +107,7 @@ Si la IA no está disponible, la página sigue andando con una simplificación b
 
 ### Demo
 
-[https://hablalo-easy-reading.vercel.app/](https://hablalo-easy-reading.vercel.app/)
-
-> Demo provisoria: por ahora muestra solo la versión básica, sin IA.
-> La versión completa, con IA, va a correr en el Worker de Cloudflare (mirá la [guía de despliegue](docs/deployment.md)).
+[https://hablalo-easy-reading.asteroidtechs.workers.dev](https://hablalo-easy-reading.asteroidtechs.workers.dev)
 
 ![Página de resultados de Háblalo Easy Read: el texto "La escuela permanecerá cerrada el lunes debido a trabajos programados de mantenimiento del edificio." queda en dos frases fáciles, "No hay escuela el lunes." y "Están arreglando el edificio.": la primera con pictogramas de un calendario y una escuela cerrada, la segunda con una llave inglesa.](docs/assets/screenshot-results.png)
 

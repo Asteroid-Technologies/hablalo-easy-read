@@ -15,9 +15,7 @@ describe("Home", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Háblalo Easy Read" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Cualquier texto, en lectura fácil con pictogramas"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Cualquier texto, simplificado y con pictogramas")).toBeInTheDocument();
     expect(
       screen.getByText(
         "Pictogramas: Sergio Palao para ARASAAC (Gobierno de Aragón), licencia CC BY-NC-SA.",
@@ -57,7 +55,7 @@ describe("LanguageSwitcher", () => {
     await userEvent.click(screen.getByRole("button", { name: "English" }));
 
     expect(document.documentElement.lang).toBe("en");
-    expect(screen.getByText("Any text, turned into easy read with pictograms")).toBeInTheDocument();
+    expect(screen.getByText("Any text, simplified and with pictograms")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Accessibility" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Available in:" })).toBeInTheDocument();
     expect(screen.getByText("Open source · Apache 2.0")).toBeInTheDocument();

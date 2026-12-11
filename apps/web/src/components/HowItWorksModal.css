@@ -32,6 +32,49 @@ body.hc .modal-box {
   right: 0.4rem;
 }
 
+.how-title {
+  font-size: 1.3rem;
+  margin: 0 0 0.75rem;
+}
+
+ol.how-list {
+  list-style: none;
+  counter-reset: how;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+ol.how-list li {
+  counter-increment: how;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+ol.how-list li::before {
+  content: counter(how);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.how-privacy {
+  margin: 1rem 0 1.25rem;
+  font-size: 1rem;
+}
+
 .ex-card {
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -108,6 +151,10 @@ ol.easy.ex-lines .picto {
 }
 
 @media (max-width: 560px) {
+  ol.how-list li {
+    font-size: 1.05rem;
+  }
+
   ol.easy.ex-lines li {
     font-size: 1.15rem;
     gap: 0.8rem;

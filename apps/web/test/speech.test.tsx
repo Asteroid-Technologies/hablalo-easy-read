@@ -243,11 +243,18 @@ describe("Reading stops", () => {
     expect(screen.getByRole("button", { name: "Escuchar" })).toBeInTheDocument();
   });
 
-  it("when the cards open", async () => {
+  it("when another card is shown, reading only that card", async () => {
     const user = userEvent.setup();
-    await startReading(user);
-    await user.click(screen.getByRole("button", { name: "Tarjetas" }));
+    const { speech } = await startReading(user);
+    const said = speech.said().length;
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
     expect(speakingItems()).toHaveLength(0);
+    expect(
+      speech
+        .said()
+        .slice(said)
+        .map((utterance) => utterance.text),
+    ).toEqual([EXAMPLES.es[0]?.easy[1]?.text]);
   });
 
   it("on pagehide", async () => {

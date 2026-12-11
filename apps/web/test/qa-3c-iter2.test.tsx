@@ -105,14 +105,16 @@ describe("QA 3c iter 2 — run control under StrictMode", () => {
     const { simplifier, answer } = deferredSimplifier();
     renderStrict(simplifier);
     await user.type(screen.getByRole("textbox"), "Uno.");
-    await user.click(screen.getByRole("button", { name: "Hacerlo fácil" }));
+    await user.click(screen.getByRole("button", { name: "Simplificar" }));
     await user.click(screen.getByRole("link", { name: HOME }));
-    await user.click(screen.getByRole("button", { name: "Hacerlo fácil" }));
+    await user.type(screen.getByRole("textbox"), "Dos.");
+    await user.click(screen.getByRole("button", { name: "Simplificar" }));
     await answer(1, "Segundo.");
     expect(shownLines()).toEqual([expect.stringContaining("Segundo.")]);
     await answer(0, "Primero.");
     expect(shownLines()).toEqual([expect.stringContaining("Segundo.")]);
     await user.click(screen.getByRole("link", { name: HOME }));
+    await user.type(screen.getByRole("textbox"), "Tres.");
     await user.click(screen.getByRole("button", { name: "Leémelo" }));
     await answer(2, "Tercero.");
     expect(shownLines()).toEqual([expect.stringContaining("Tercero.")]);
@@ -124,7 +126,7 @@ describe("QA 3c iter 2 — run control under StrictMode", () => {
     const { simplifier, answer } = deferredSimplifier();
     renderStrict(simplifier);
     await user.type(screen.getByRole("textbox"), "Uno.");
-    await user.click(screen.getByRole("button", { name: "Hacerlo fácil" }));
+    await user.click(screen.getByRole("button", { name: "Simplificar" }));
     await user.click(screen.getByRole("button", { name: "Muy simple" }));
     expect(simplifier).toHaveBeenLastCalledWith("Uno.", "es", "very");
     await answer(1, "Muy.");
@@ -142,7 +144,7 @@ describe("QA 3c iter 2 — run control under StrictMode", () => {
     renderStrict(simplifier);
     await user.click(screen.getByRole("button", { name: "English" }));
     await user.type(screen.getByRole("textbox"), "One.");
-    await user.click(screen.getByRole("button", { name: /make it easy/i }));
+    await user.click(screen.getByRole("button", { name: /^simplify$/i }));
     await waitFor(() => {
       expect(simplifier).toHaveBeenLastCalledWith("One.", "en", "easy");
     });

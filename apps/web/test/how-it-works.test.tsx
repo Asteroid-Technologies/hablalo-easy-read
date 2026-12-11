@@ -59,7 +59,7 @@ describe("How it works window", () => {
     expect(within(modal).getByText("Ejemplo")).toHaveClass("lbl");
     expect(modal.querySelector("blockquote")).toHaveTextContent(`“${example?.text ?? ""}”`);
     const arrow = modal.querySelector(".arrow");
-    expect(arrow).toHaveTextContent("↓ Lectura fácil");
+    expect(arrow).toHaveTextContent("↓ Texto simplificado");
     expect(arrow?.querySelector('[aria-hidden="true"]')).toHaveTextContent("↓");
     const list = partOf(modal, "ol.easy.ex-lines");
     expect(list).toHaveAttribute("role", "list");
@@ -80,6 +80,39 @@ describe("How it works window", () => {
       "primary",
     );
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("explains the process step by step before the example", async () => {
+    renderApp("es");
+    await openHow();
+    const modal = dialog();
+    const title = within(modal).getByRole("heading", { level: 2, name: "Paso a paso" });
+    expect(title).toHaveClass("how-title");
+    const steps = partOf(modal, "ol.how-list");
+    expect(steps).toHaveAttribute("role", "list");
+    expect(
+      within(steps)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      "Escribí, pegá o dictá un texto. También podés subir un PDF.",
+      "La IA lo cambia por frases cortas y simples.",
+      "Cada frase tiene uno o dos pictogramas de ARASAAC.",
+      "Si la IA no funciona, igual ves una versión básica.",
+      "Podés escucharlo, verlo en tarjetas o imprimirlo.",
+    ]);
+    const privacy = partOf(modal, "p.how-privacy");
+    expect(privacy).toHaveTextContent(
+      "Tu texto no se guarda. Los archivos se leen en tu dispositivo.",
+    );
+    const order = [title, steps, privacy, partOf(modal, ".ex-card")];
+    for (const [index, element] of order.slice(1).entries()) {
+      const before = order[index];
+      expect(
+        (before?.compareDocumentPosition(element) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    expect(modal).toHaveAccessibleName(HOW);
   });
 
   it("is placed after the footer and makes header, main and footer inert", async () => {
@@ -140,7 +173,7 @@ describe("How it works window", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("textbox")).toHaveValue(rawExamples.es[0]?.text);
     await waitFor(() => {
-      expect(document.querySelector("p.status")).toHaveTextContent("2 frases fáciles");
+      expect(document.querySelector("p.status")).toHaveTextContent("2 frases simples");
     });
     expect(
       [...document.querySelectorAll("ol.easy li span")].map((span) => span.textContent),
@@ -170,5 +203,18 @@ describe("How it works window", () => {
     });
     const modal = dialog("How does it work?");
     expect(modal.querySelector("blockquote")).toHaveTextContent(rawExamples.en[0]?.text ?? "");
+    expect(within(modal).getByRole("heading", { name: "Step by step" })).toBeInTheDocument();
+    expect(modal.querySelector("ol.how-list li")).toHaveTextContent(
+      "Type, paste or dictate a text. You can also upload a PDF.",
+    );
+    expect(modal.querySelector("p.how-privacy")).toHaveTextContent(
+      "Your text is not saved. Files are read on your device.",
+    );
+    await act(async () => {
+      await i18n.changeLanguage("pt");
+    });
+    expect(
+      within(dialog("Como funciona?")).getByRole("heading", { name: "Passo a passo" }),
+    ).toBeInTheDocument();
   });
 });
