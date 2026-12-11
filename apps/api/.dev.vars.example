@@ -1,8 +1,9 @@
 # Copy this file to .dev.vars for local development (.dev.vars is ignored by git).
-# Never put real values in this example file.
+# Never put secrets in this example file.
 # Production secrets are set with `wrangler secret put <NAME>`, never committed.
 
 # Workers AI model id. Empty uses the default model.
 MODEL=
-# Comma-separated list of allowed origins for CORS, or "*".
-ALLOWED_ORIGINS=
+# Comma-separated list of extra origins allowed by CORS, or "*". Empty allows only the API's own origin.
+# Local development only: the Vite dev server (pnpm dev) runs on port 5173.
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173

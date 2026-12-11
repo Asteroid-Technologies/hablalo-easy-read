@@ -44,6 +44,13 @@ VITE_API_URL= pnpm --filter @hablalo/web dev         # no API at all: basic vers
 
 You can also put `VITE_API_URL=` in `apps/web/.env.local`.
 
+## Security headers
+
+`public/_headers` is copied to `dist/` and applied by Cloudflare Static Assets in production and in `wrangler dev`
+(not by `vite dev` nor `vite preview`). The Content Security Policy only allows this site, ARASAAC
+(`api.arasaac.org` for searches, `static.arasaac.org` for images) and `data:` images; no inline scripts, no `eval`.
+Zod runs with `jitless: true` (`src/lib/zodJitless.ts`) so it never tries `new Function` under that policy.
+
 ## Reading PDF and TXT files
 
 The "+" menu reads a PDF or TXT file in the browser. The file is never uploaded.

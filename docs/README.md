@@ -1,10 +1,13 @@
 # Documentation
 
-Planned sections (content arrives in phase F6):
+- [Architecture](architecture.md): how `apps/web`, `apps/api` and `packages/core` fit together, the request flow, the fallback and privacy.
+- [API](api.md): the `POST /api/simplify` contract, limits and errors.
+- [Deployment](deployment.md): how to deploy the Worker that serves the web and the API, and its security headers.
+- [Architecture decision records](adr/): why the project is built this way.
 
-- **Architecture**: how `apps/web`, `apps/api` and `packages/core` fit together.
-- **API**: the `POST /api/simplify` contract, errors and limits.
-- **ADRs**: architecture decision records, in `docs/adr/`.
-- **Deployment guide**: how to deploy the Worker that serves the web page and the API.
+Each package also has its own README:
 
-Until then, see [`prototype/DEPLOY.md`](../prototype/DEPLOY.md) for how the prototype is deployed.
+- [`apps/api/README.md`](../apps/api/README.md)
+- [`apps/web/README.md`](../apps/web/README.md)
+
+The `prototype/` folder keeps the first prototype (one Worker serving the page and the API). Its [`DEPLOY.md`](../prototype/DEPLOY.md) is only a historical reference.

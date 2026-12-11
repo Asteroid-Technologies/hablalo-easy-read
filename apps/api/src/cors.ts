@@ -12,8 +12,7 @@ const BASE_CORS_HEADERS = {
 } as const;
 
 export function parseAllowedOrigins(value: string | undefined): string[] {
-  const raw = value?.trim() ? value : WILDCARD;
-  return raw
+  return (value ?? "")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
@@ -24,7 +23,7 @@ export function resolveAllowedOrigin(request: Request, allowedOrigins: string): 
   const allowed = parseAllowedOrigins(allowedOrigins);
   const self = new URL(request.url).origin;
   if (allowed.includes(WILDCARD)) return WILDCARD;
-  if (allowed.includes(origin) || origin === self) return origin || self;
+  if (allowed.includes(origin) || origin === self) return origin;
   return null;
 }
 

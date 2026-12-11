@@ -18,15 +18,19 @@ except `POST /api/simplify`, which answers `502 ai_error`.
 Workers AI only runs on Cloudflare, so a real simplification needs `dev` and a logged-in account
 (free plan, 10,000 neurons per day).
 
+The Worker also serves the web build (`apps/web/dist`) as Static Assets: run `pnpm build` first and open
+`http://127.0.0.1:8787/`. Only `/api/*` runs the Worker; any other path returns the page (SPA).
+Deploy steps are in [`docs/deployment.md`](../../docs/deployment.md).
+
 ## Variables
 
 Copy `.dev.vars.example` to `.dev.vars` (ignored by git) to override them locally.
 Defaults live in `wrangler.jsonc`.
 
-| Name              | Default                         | Meaning                                                                                 |
-| ----------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
-| `MODEL`           | `@cf/google/gemma-4-26b-a4b-it` | Workers AI model. Empty uses the default.                                               |
-| `ALLOWED_ORIGINS` | `*`                             | Comma-separated origins allowed by CORS. Empty means `*`. Own origin is always allowed. |
+| Name              | Default                         | Meaning                                                                                  |
+| ----------------- | ------------------------------- | ---------------------------------------------------------------------------------------- |
+| `MODEL`           | `@cf/google/gemma-4-26b-a4b-it` | Workers AI model. Empty uses the default.                                                |
+| `ALLOWED_ORIGINS` | empty                           | Extra comma-separated origins allowed by CORS, or `*`. Empty allows only the own origin. |
 
 Models in `THINKING_TOGGLE_MODELS` (`apps/api/src/simplify.ts`) are called with `chat_template_kwargs: { enable_thinking: false }`. A reasoning model outside that list may spend its tokens reasoning and return `empty_result`.
 

@@ -1,15 +1,20 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "hablalo-easy-read",
+  "name": "hablalo-easy-reading",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
   "ai": {
     "binding": "AI",
     "remote": true
   },
   "vars": {
     "MODEL": "@cf/google/gemma-4-26b-a4b-it",
-    "ALLOWED_ORIGINS": "*"
+    "ALLOWED_ORIGINS": ""
   },
   "ratelimits": [
     {

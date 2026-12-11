@@ -1,0 +1,84 @@
+name: Bug report
+description: Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem.
+        **Do not paste personal or sensitive texts** (health, school, legal or any text about a real person). Use a made-up example.
+        For a security problem, do not use this form: follow SECURITY.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the page
+        2. Write a made-up text
+        3. Choose "Very simple"
+        4. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 140, Firefox 145, Safari 19...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and operating system
+      placeholder: Android phone, iPad, Windows laptop...
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Interface language
+      options:
+        - Español
+        - Português
+        - English
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Light
+        - Dark
+        - High contrast
+        - Windows high contrast (forced colors)
+    validations:
+      required: true
+  - type: dropdown
+    id: text-size
+    attributes:
+      label: Text size
+      description: Set in the "Accessibility" panel.
+      options:
+        - Normal
+        - Large
+        - Extra large
+        - I don't know
+  - type: input
+    id: assistive-technology
+    attributes:
+      label: Assistive technology
+      description: Screen reader, switch access, voice control, browser zoom... Write "None" if you don't use any.
+      placeholder: NVDA 2025.3, VoiceOver on iOS, zoom 200%...
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots help. Check that they show no personal data.

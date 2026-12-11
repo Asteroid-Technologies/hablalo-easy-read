@@ -27,10 +27,27 @@ describe("CORS", () => {
     expectBaseCors(response);
   });
 
-  it.each([undefined, "", "   "])("treats ALLOWED_ORIGINS %j as *", async (allowedOrigins) => {
-    const { env } = createTestEnv(allowedOrigins === undefined ? {} : { allowedOrigins });
-    const response = await postJson(env, BODY, { Origin: "https://anywhere.example" });
-    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+  it.each([undefined, "", "   "])(
+    "allows only the API's own origin when ALLOWED_ORIGINS is %j",
+    async (allowedOrigins) => {
+      const options = allowedOrigins === undefined ? {} : { allowedOrigins };
+      const own = await postJson(createTestEnv(options).env, BODY, { Origin: API_ORIGIN });
+      expect(own.status).toBe(200);
+      expect(own.headers.get("Access-Control-Allow-Origin")).toBe(API_ORIGIN);
+
+      const { env, ai } = createTestEnv(options);
+      const foreign = await postJson(env, BODY, { Origin: "https://anywhere.example" });
+      expect(foreign.headers.get("Access-Control-Allow-Origin")).toBeNull();
+      await expectError(foreign, "origin_not_allowed");
+      expect(ai).not.toHaveBeenCalled();
+    },
+  );
+
+  it("serves same-site requests without Origin when ALLOWED_ORIGINS is empty", async () => {
+    const { env } = createTestEnv({ allowedOrigins: "" });
+    const response = await postJson(env, BODY);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });
 
   it("echoes an origin from the comma-separated list", async () => {
@@ -81,7 +98,7 @@ describe("CORS", () => {
   });
 
   it("adds CORS headers to error responses", async () => {
-    const { env } = createTestEnv();
+    const { env } = createTestEnv({ allowedOrigins: "*" });
     const response = await callApi(env, {}, `${API_ORIGIN}/unknown`);
     expectBaseCors(response);
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");

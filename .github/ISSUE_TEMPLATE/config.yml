@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Asteroid-Technologies/hablalo-easy-read/security/advisories/new
+    about: Please do not open a public issue. Report it privately, as explained in SECURITY.md.
+  - name: Security policy
+    url: https://github.com/Asteroid-Technologies/hablalo-easy-read/blob/main/SECURITY.md
+    about: What is in scope and what to include in a report.

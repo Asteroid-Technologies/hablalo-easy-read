@@ -15,6 +15,7 @@
     "format": "prettier --write . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude",
     "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude",
     "typecheck": "pnpm -r typecheck",
+    "build": "pnpm --filter @hablalo/web build",
     "test": "pnpm -r test",
     "e2e": "pnpm --filter @hablalo/web e2e"
   },

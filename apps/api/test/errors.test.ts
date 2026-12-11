@@ -88,8 +88,8 @@ describe("AI errors", () => {
       ...env,
       RATE_LIMITER: { limit: () => Promise.reject(new Error("binding down")) },
     };
-    const response = await postJson(brokenEnv, BODY);
-    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    const response = await postJson(brokenEnv, BODY, { Origin: API_ORIGIN });
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(API_ORIGIN);
     await expectError(response, "ai_error");
   });
 });
