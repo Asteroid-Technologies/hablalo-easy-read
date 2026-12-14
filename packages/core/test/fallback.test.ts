@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basicSimplify, STOP } from "../src/index.js";
+import { basicSimplify, sentenceKeywords, STOP } from "../src/index.js";
 import type { Lang } from "../src/index.js";
 import { EXAMPLE_TEXTS, LANG_CODES, LEVEL_CODES } from "./fixtures/examples.js";
 import type { ExampleName } from "./fixtures/examples.js";
@@ -77,5 +77,19 @@ describe("basicSimplify rules", () => {
   it("returns [] for empty text", () => {
     expect(basicSimplify("", "es", "easy")).toEqual([]);
     expect(basicSimplify("   ", "en", "very")).toEqual([]);
+  });
+});
+
+describe("sentenceKeywords", () => {
+  it("lists the content words of a sentence, longest first, without stop words or repeats", () => {
+    expect(sentenceKeywords("A aula da manhã é das 7h45 na aula.", "pt")).toEqual([
+      "manhã",
+      "aula",
+    ]);
+    expect(sentenceKeywords("Call the office at 555-0123.", "en")).toEqual(["office", "call"]);
+  });
+
+  it("returns an empty list when there is no content word", () => {
+    expect(sentenceKeywords("Sí, es así.", "es")).toEqual([]);
   });
 });

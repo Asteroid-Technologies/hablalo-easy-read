@@ -7,14 +7,21 @@ interface FoundImage {
   readonly url: string;
 }
 
-export function usePictogram(keyword: string, lang: Lang, source: PictogramSource): string | null {
+const NO_ALTERNATIVES: readonly string[] = [];
+
+export function usePictogram(
+  keyword: string,
+  lang: Lang,
+  source: PictogramSource,
+  alternatives: readonly string[] = NO_ALTERNATIVES,
+): string | null {
   const [found, setFound] = useState<FoundImage | null>(null);
-  const key = `${lang}:${keyword}`;
+  const key = [lang, keyword, ...alternatives].join(":");
 
   useEffect(() => {
     if (!isSearchableKeyword(keyword)) return;
     let active = true;
-    source.findImage(keyword, lang).then(
+    source.findImage(keyword, lang, alternatives).then(
       (url) => {
         if (active && url !== null) setFound({ key, url });
       },
@@ -23,6 +30,7 @@ export function usePictogram(keyword: string, lang: Lang, source: PictogramSourc
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key already encodes the alternatives
   }, [key, keyword, lang, source]);
 
   return found?.key === key ? found.url : null;

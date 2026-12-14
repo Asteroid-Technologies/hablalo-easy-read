@@ -52,26 +52,28 @@ describe("usePictogramProgress", () => {
       { text: "Hoy.", keywords: ["svg:calendar"] },
       { text: "Nada.", keywords: [] },
     ];
-    expect(renderProgress(lines, source).result.current).toBe("ready");
-    expect(renderProgress([], source).result.current).toBe("ready");
+    expect(renderProgress(lines, source).result.current.state).toBe("ready");
+    expect(renderProgress([], source).result.current.state).toBe("ready");
     expect(findImage).not.toHaveBeenCalled();
   });
 
   it("searches every keyword once and is ready when all are found or missing", async () => {
     const { source, findImage, pending } = deferredSource();
     const { result } = renderProgress(LINES, source, "pt");
-    expect(result.current).toBe("searching");
+    expect(result.current.state).toBe("searching");
     expect(findImage.mock.calls).toEqual([
-      ["feria", "pt"],
-      ["sábado", "pt"],
+      ["feria", "pt", ["abre"]],
+      ["sábado", "pt", ["abre"]],
     ]);
+
+    expect(result.current).toMatchObject({ done: 0, total: 2 });
 
     pending[0]?.resolve("https://static.arasaac.org/pictograms/1/1_500.png");
     await settle();
-    expect(result.current).toBe("searching");
+    expect(result.current).toEqual({ state: "searching", done: 1, total: 2 });
     pending[1]?.resolve(null);
     await settle();
-    expect(result.current).toBe("ready");
+    expect(result.current).toEqual({ state: "ready", done: 2, total: 2 });
   });
 
   it("is ready when a search fails", async () => {
@@ -80,7 +82,7 @@ describe("usePictogramProgress", () => {
     pending[0]?.reject(new Error("offline"));
     pending[1]?.resolve(null);
     await settle();
-    expect(result.current).toBe("ready");
+    expect(result.current.state).toBe("ready");
   });
 
   it("stops waiting after the time limit", () => {
@@ -90,11 +92,23 @@ describe("usePictogramProgress", () => {
     act(() => {
       vi.advanceTimersByTime(PICTOGRAM_WAIT_MS - 1);
     });
-    expect(result.current).toBe("searching");
+    expect(result.current.state).toBe("searching");
     act(() => {
       vi.advanceTimersByTime(1);
     });
-    expect(result.current).toBe("ready");
+    expect(result.current.state).toBe("ready");
+  });
+
+  it("stays ready when a search ends after the time limit", async () => {
+    vi.useFakeTimers();
+    const { source, pending } = deferredSource();
+    const { result } = renderProgress(LINES, source);
+    act(() => {
+      vi.advanceTimersByTime(PICTOGRAM_WAIT_MS);
+    });
+    pending[0]?.resolve(null);
+    await settle();
+    expect(result.current).toEqual({ state: "ready", done: 1, total: 2 });
   });
 
   it("ignores the searches of older lines and starts again with new ones", async () => {
@@ -103,20 +117,20 @@ describe("usePictogramProgress", () => {
     const { result, rerender } = renderProgress(LINES, source);
     const next: readonly Line[] = [{ text: "Otra.", keywords: ["plaza"] }];
     rerender({ current: next, currentLang: "es" });
-    expect(result.current).toBe("searching");
+    expect(result.current.state).toBe("searching");
 
     pending[0]?.resolve(null);
     pending[1]?.resolve(null);
     await settle();
-    expect(result.current).toBe("searching");
+    expect(result.current.state).toBe("searching");
     act(() => {
       vi.advanceTimersByTime(PICTOGRAM_WAIT_MS - 1);
     });
-    expect(result.current).toBe("searching");
+    expect(result.current.state).toBe("searching");
 
     pending[2]?.resolve(null);
     await settle();
-    expect(result.current).toBe("ready");
+    expect(result.current.state).toBe("ready");
     expect(pending.map((search) => search.keyword)).toEqual(["feria", "sábado", "plaza"]);
   });
 });

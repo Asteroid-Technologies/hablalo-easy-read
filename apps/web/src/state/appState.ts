@@ -8,6 +8,7 @@ export interface RunResult {
   readonly lines: readonly Line[];
   readonly original: string;
   readonly lang: Lang;
+  readonly aiDown: boolean;
 }
 
 export type ResultView = "cards" | "list";
@@ -53,6 +54,7 @@ export type AppAction =
       readonly runId: number;
       readonly lines: readonly Line[];
       readonly lang: Lang;
+      readonly aiDown: boolean;
     };
 
 const INITIAL_CARDS: CardsState = { view: "cards", index: 0 };
@@ -89,9 +91,12 @@ function changeView(state: AppState, view: View): AppState {
   return { ...state, view, query, howOpen: false, cards: { ...state.cards, index: 0 } };
 }
 
-function finishRun(state: AppState, lines: readonly Line[], lang: Lang): AppState {
+function finishRun(
+  state: AppState,
+  { lines, lang, aiDown }: Extract<AppAction, { type: "runFinished" }>,
+): AppState {
   if (state.result === null) return state;
-  return { ...state, status: "done", result: { ...state.result, lines, lang } };
+  return { ...state, status: "done", result: { ...state.result, lines, lang, aiDown } };
 }
 
 export function appReducer(state: AppState, action: AppAction): AppState {
@@ -126,10 +131,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         runId: action.runId,
         howOpen: false,
         cards: { ...state.cards, index: 0 },
-        result: { lines: [], original: action.original, lang: action.lang },
+        result: { lines: [], original: action.original, lang: action.lang, aiDown: false },
       };
     case "runFinished":
-      return action.runId === state.runId ? finishRun(state, action.lines, action.lang) : state;
+      return action.runId === state.runId ? finishRun(state, action) : state;
   }
 }
 

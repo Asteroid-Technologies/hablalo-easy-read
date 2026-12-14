@@ -1,0 +1,247 @@
+.erl {
+  --erl-ok: #1e8a4c;
+  --erl-soft: var(--back-bg);
+  --erl-warn-bg: #fff7e0;
+  --erl-warn-ink: #6b4500;
+  --erl-warn-line: #e0a400;
+  max-width: 520px;
+  margin: 0 auto 1.5rem;
+  padding: 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--box);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+}
+
+body.dark .erl {
+  --erl-ok: #5fd08b;
+  --erl-warn-bg: #3d3214;
+  --erl-warn-ink: #ffe08a;
+  --erl-warn-line: #e0a400;
+}
+
+body.hc .erl {
+  --erl-ok: var(--fg);
+  --erl-soft: transparent;
+  --erl-warn-bg: var(--bg);
+  --erl-warn-ink: var(--fg);
+  --erl-warn-line: var(--fg);
+  border: 2px solid var(--fg);
+  box-shadow: none;
+}
+
+.erl h3 {
+  margin: 0 0 1.25rem;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+
+.erl ol {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.erl li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.erl li[data-state="active"] {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.erl li[data-state="done"] {
+  color: var(--fg);
+}
+
+.erl .ico {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--border);
+  border-radius: 18px;
+  background: #fff;
+  transition:
+    opacity 0.3s,
+    filter 0.3s,
+    border-color 0.3s;
+}
+
+.erl .pic {
+  object-fit: contain;
+}
+
+.erl li[data-state="pending"] .ico {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.erl li[data-state="active"] .ico {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 6px var(--erl-soft);
+  animation: erl-pulse 1.6s ease-in-out infinite;
+}
+
+.erl li[data-state="done"] .ico {
+  border-color: var(--erl-ok);
+}
+
+.erl li[data-state="done"] .ico::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--erl-ok)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
+  box-shadow: 0 0 0 3px var(--box);
+}
+
+.erl .sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.erl .bar {
+  height: 10px;
+  margin-top: 1.4rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--chip);
+}
+
+.erl .bar > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.erl .bar[data-indeterminate] > span {
+  width: 35%;
+  animation: erl-slide 1.4s ease-in-out infinite;
+}
+
+.erl .warn {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border-left: 6px solid var(--erl-warn-line);
+  border-radius: 14px;
+  background: var(--erl-warn-bg);
+  color: var(--erl-warn-ink);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.erl .warn .pic {
+  flex: none;
+  padding: 4px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.erl .warn b {
+  display: block;
+}
+
+.erl .hint {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  font-size: 1.05rem;
+}
+
+.erl .credit {
+  margin: 1.1rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+@keyframes erl-pulse {
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes erl-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@media (max-width: 560px) {
+  .erl {
+    padding: 1.25rem;
+  }
+
+  .erl .ico {
+    width: 64px;
+    height: 64px;
+  }
+
+  .erl .ico .pic {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erl li[data-state="active"] .ico {
+    animation: none;
+  }
+
+  .erl .bar[data-indeterminate] > span {
+    width: 100%;
+    opacity: 0.35;
+    animation: none;
+  }
+
+  .erl .bar > span,
+  .erl .ico {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .erl .ico,
+  .erl .warn {
+    border-color: CanvasText;
+  }
+
+  .erl .bar > span {
+    background: Highlight;
+  }
+}
+
+@media print {
+  .erl {
+    display: none;
+  }
+}

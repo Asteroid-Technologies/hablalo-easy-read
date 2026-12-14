@@ -62,7 +62,7 @@ Errors are `{"error": "<code>"}`. They never include the text nor the AI error m
 | Body size   | 64 KB                                           | `MAX_BODY_BYTES` in `apps/api`   |
 | Rate limit  | 20 requests per 60 seconds per client (approx.) | `ratelimits` in `wrangler.jsonc` |
 | Keywords    | Up to 2 per line                                | `LineSchema` in `packages/core`  |
-| Lines       | Up to 14 (`easy`) or 9 (`very`)                 | `LEVELS` in `packages/core`      |
+| Lines       | Up to 14 (`easy`) or 12 (`very`)                | `LEVELS` in `packages/core`      |
 | AI quota    | Workers AI free daily quota (10,000 neurons)    | Cloudflare account               |
 
 ### CORS

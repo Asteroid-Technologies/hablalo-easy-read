@@ -6,6 +6,7 @@ const KEYWORD_LIMIT = 2;
 const SENTENCE_SPLIT = /\n+|(?<=[.!?])\s+/;
 const LIST_MARKER = /^[-*\d.\s]+/;
 const KEYWORD_NOISE = /[^\p{L}\p{N}\s-]/gu;
+const STRAY_TEXT_BRACKET = /("text"\s*:\s*)\[\s*(?=")/g;
 
 function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === "object" && value !== null;
@@ -33,14 +34,19 @@ export function readAiText(out: unknown): string {
   return readChoiceContent(out);
 }
 
+function parseJson(json: string): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return undefined;
+  }
+}
+
 function extractJsonLines(raw: string, start: number, end: number): unknown[] {
   if (start === -1 || end <= start) return [];
-  try {
-    const data: unknown = JSON.parse(raw.slice(start, end + 1));
-    return isRecord(data) && Array.isArray(data.lines) ? data.lines : [];
-  } catch {
-    return [];
-  }
+  const json = raw.slice(start, end + 1);
+  const data = parseJson(json) ?? parseJson(json.replace(STRAY_TEXT_BRACKET, "$1"));
+  return isRecord(data) && Array.isArray(data.lines) ? data.lines : [];
 }
 
 function splitPlainText(raw: string): UnknownRecord[] {

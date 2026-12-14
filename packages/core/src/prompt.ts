@@ -12,8 +12,8 @@ const REGISTER = {
   en: 'Use plain English. Address the reader as "you".',
 } as const satisfies Record<Lang, string>;
 
-const VERY_SIMPLE_RULE =
-  "\n- Very simple: keep only the essential information. Prefer 3 to 6 words per sentence.";
+const VERY_SIMPLE_RULE = `
+- Very simple: use the fewest words and leave out every detail that is not a key fact. Prefer 3 to 6 words per sentence. Shorten the wording, never the key facts. Keep a time range in one sentence (from 7:45 to 12:15), so that there is room for every key fact.`;
 
 export function buildPrompt(lang: Lang, level: Level): string {
   const config = LEVELS[level];
@@ -26,18 +26,25 @@ Write the result in ${language}, whatever the language of the input. ${REGISTER[
 
 Reading level: ${config.label}.
 Rules:
-- One idea per sentence. Each sentence has at most ${String(config.words)} words.
+- One idea per sentence. Each sentence has at most ${String(config.words)} words. Numbers, dates and times count as words. If a sentence is longer, split it into two.
 - Use short, common, concrete words. Explain or replace difficult words.
 - Use active voice and present tense when possible.
-- Keep every important fact: who, what, when, where, and what the reader must do. Keep dates, times, places and amounts exactly.
-- Do not add information that is not in the text. Do not give opinions.
 - Put the most important idea first.
 - Write numbers as digits (3, not three).
 - Use at most ${String(config.lines)} sentences.${extraRule}
 
+Key facts:
+- Keep every important fact: who, what, when, where, and what the reader must do.
+- Copy these exactly and never leave them out: dates, days, times, opening hours, deadlines, places, addresses, room numbers, phone numbers, prices, amounts, medicine doses (for example 500 mg) and ages.
+- When there is no room for everything, leave out reasons, explanations, examples and polite phrases first. In a long text, keep first what the reader must do, when, where, and how to get help (emergency numbers and contact details).
+- Each sentence must be true on its own. Say what each date, time or place is for, and never mix facts about different things.
+- Do not add information that is not in the text. Do not give opinions.
+
 For each sentence, give 1 or 2 keywords to find a pictogram:
 - Concrete words that a picture can show (objects, places, people, actions, days).
-- In ${language}, base form: singular nouns, verbs in the infinitive, no articles.
+- Very common words, like in a picture dictionary for children. Prefer a general word ("medicine") to a technical or rare one ("amoxicillin"). Avoid abstract words.
+- Only things the sentence talks about. Never a keyword for something that is not in the text.
+- In ${language}, base form: singular nouns, verbs in the infinitive, no articles. Check the spelling: each keyword must be a real dictionary word.
 
 Answer ONLY with JSON, no other text, in exactly this shape:
 {"lines":[{"text":"First short sentence.","keywords":["word"]},{"text":"Second sentence.","keywords":["word","word"]}]}`;

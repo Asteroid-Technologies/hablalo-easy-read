@@ -47,6 +47,24 @@ describe("parseLines behaviour", () => {
     expect(parseEasy(rawOf("braceWithoutJson"))).toEqual([]);
   });
 
+  it("repairs a stray bracket before a sentence text instead of dropping every line", () => {
+    const raw =
+      '{"lines":[{"text":"You can say what you think.","keywords":["think"]},' +
+      '{"text":["They listen more if you are older.","keywords":["age"]},' +
+      '{"text":"You can go to school.","keywords":["school"]}]}';
+    expect(parseEasy(raw)).toEqual([
+      { text: "You can say what you think.", keywords: ["think"] },
+      { text: "They listen more if you are older.", keywords: ["age"] },
+      { text: "You can go to school.", keywords: ["school"] },
+    ]);
+  });
+
+  it("keeps a valid text array untouched when the JSON already parses", () => {
+    expect(parseEasy('{"lines":[{"text":["a b"],"keywords":[]}]}')).toEqual([
+      { text: "a b", keywords: [] },
+    ]);
+  });
+
   it("splits plain text into sentences without bullets or numbers", () => {
     const lines = parseEasy(rawOf("plainText"));
     expect(lines.map((line) => line.text)).toEqual([
@@ -113,10 +131,10 @@ describe("parseLines behaviour", () => {
     expect(parseEasy("} texto {")).toEqual([]);
   });
 
-  it("caps the result at 14 lines for easy and 9 for very", () => {
+  it("caps the result at 14 lines for easy and 12 for very", () => {
     const raw = rawOf("twentyLines");
     expect(parseEasy(raw)).toHaveLength(14);
-    expect(parseVery(raw)).toHaveLength(9);
+    expect(parseVery(raw)).toHaveLength(12);
   });
 });
 

@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { buildPrompt, LANGS, LEVELS } from "../src/index.js";
 import { LANG_CODES, LEVEL_CODES } from "./fixtures/examples.js";
-import { ORIGINAL_PROMPTS } from "./fixtures/original-outputs.js";
 
 describe("buildPrompt", () => {
   for (const lang of LANG_CODES) {
     for (const level of LEVEL_CODES) {
-      it(`matches the prototype prompt exactly for ${lang}/${level}`, () => {
-        expect(buildPrompt(lang, level)).toBe(ORIGINAL_PROMPTS[`${lang}_${level}`]);
+      it(`asks to keep the key facts and never drop them for ${lang}/${level}`, () => {
+        const prompt = buildPrompt(lang, level);
+        expect(prompt).toContain("Key facts:");
+        expect(prompt).toContain("never leave them out");
+        expect(prompt).toContain("medicine doses");
+        expect(prompt).toContain("Do not add information that is not in the text.");
+      });
+
+      it(`asks for common keywords taken from the sentence for ${lang}/${level}`, () => {
+        const prompt = buildPrompt(lang, level);
+        expect(prompt).toContain("picture dictionary for children");
+        expect(prompt).toContain("Never a keyword for something that is not in the text.");
       });
 
       it(`states the ${lang}/${level} word and sentence limits`, () => {
@@ -22,12 +31,13 @@ describe("buildPrompt", () => {
   it("adds the very simple rule only for the very level", () => {
     for (const lang of LANG_CODES) {
       expect(buildPrompt(lang, "very")).toContain("- Very simple:");
+      expect(buildPrompt(lang, "very")).toContain("never the key facts");
       expect(buildPrompt(lang, "easy")).not.toContain("Very simple:");
     }
   });
 
-  it("uses 12/14 for easy and 7/9 for very", () => {
+  it("uses 12/14 for easy and 7/12 for very", () => {
     expect(LEVELS.easy).toMatchObject({ words: 12, lines: 14 });
-    expect(LEVELS.very).toMatchObject({ words: 7, lines: 9 });
+    expect(LEVELS.very).toMatchObject({ words: 7, lines: 12 });
   });
 });

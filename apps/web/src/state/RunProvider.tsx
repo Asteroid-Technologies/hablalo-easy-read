@@ -53,7 +53,13 @@ export function RunProvider({ simplifier, children }: RunProviderProps) {
         .then((outcome) => {
           if (runId !== latestRunId.current) return;
           if (outcome.aiDown) show(i18n.t("aiDown"));
-          dispatch({ type: "runFinished", runId, lines: outcome.lines, lang: outcome.lang });
+          dispatch({
+            type: "runFinished",
+            runId,
+            lines: outcome.lines,
+            lang: outcome.lang,
+            aiDown: outcome.aiDown,
+          });
           window.scrollTo({ top: 0 });
           if (speak) speakLines(outcome.lines, outcome.lang);
         });

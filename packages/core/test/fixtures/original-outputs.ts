@@ -463,6 +463,18 @@ export const ORIGINAL_PARSE_LINES = {
         text: "Frase número 9.",
         keywords: ["frase"],
       },
+      {
+        text: "Frase número 10.",
+        keywords: ["frase"],
+      },
+      {
+        text: "Frase número 11.",
+        keywords: ["frase"],
+      },
+      {
+        text: "Frase número 12.",
+        keywords: ["frase"],
+      },
     ],
   },
 } as const;

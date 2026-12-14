@@ -5,7 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import { Pictogram } from "../src/components/Pictogram";
 import { PictogramLine } from "../src/components/PictogramLine";
 import { createI18n } from "../src/i18n";
-import { createPictogramSource, type PictogramSource } from "../src/lib/pictograms";
+import {
+  createPictogramSource,
+  pictogramQueries,
+  type PictogramSource,
+} from "../src/lib/pictograms";
 
 const IMAGE_URL = "https://static.arasaac.org/pictograms/2398/2398_300.png";
 
@@ -89,6 +93,7 @@ describe("Pictogram from ARASAAC", () => {
     await waitFor(() => {
       expect(find).toHaveBeenCalledWith("zzz", "pt");
     });
+    expect(find).toHaveBeenCalledTimes(1);
     expect(preload).not.toHaveBeenCalled();
     expect(container.querySelector(".picto")).toHaveTextContent("Z");
     expect(screen.queryByRole("img")).toBeNull();
@@ -147,5 +152,61 @@ describe("PictogramLine", () => {
     const pictos = container.querySelectorAll(".picto");
     expect(pictos).toHaveLength(1);
     expect(pictos[0]).toHaveTextContent("T");
+  });
+});
+
+describe("Pictogram fallback to other words of the sentence", () => {
+  it("tries the next word of the sentence when the keyword has no pictogram", async () => {
+    const find = vi.fn<PictogramFinder["find"]>((word) =>
+      Promise.resolve(word === "manhã" ? IMAGE_URL : null),
+    );
+    const source = createPictogramSource({ finder: { find }, preload: () => Promise.resolve() });
+    await expect(source.findImage("reógio", "pt", ["manhã", "aula"])).resolves.toBe(IMAGE_URL);
+    expect(find.mock.calls).toEqual([
+      ["reógio", "pt"],
+      ["manhã", "pt"],
+    ]);
+  });
+
+  it("does not search the alternatives when the keyword is found", async () => {
+    const { source, find } = fakeSource(IMAGE_URL);
+    await expect(source.findImage("aula", "pt", ["manhã"])).resolves.toBe(IMAGE_URL);
+    expect(find).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives up after the alternatives", async () => {
+    const { source, find } = fakeSource(null);
+    await expect(source.findImage("zzz", "es", ["uno", "dos"])).resolves.toBeNull();
+    expect(find).toHaveBeenCalledTimes(3);
+  });
+
+  it("offers up to 2 words of the sentence that are not already keywords, in a different order per keyword", () => {
+    const line = {
+      text: "A aula da manhã começa às 7h45 no prédio.",
+      keywords: ["aula", "reógio"],
+    };
+    expect(pictogramQueries(line, "pt")).toEqual([
+      { keyword: "aula", alternatives: ["começa", "prédio"] },
+      { keyword: "reógio", alternatives: ["prédio", "começa"] },
+    ]);
+  });
+
+  it("shows the pictogram of another word of the line instead of the initial", async () => {
+    const find = vi.fn<PictogramFinder["find"]>((word) =>
+      Promise.resolve(word === "museo" ? IMAGE_URL : null),
+    );
+    const source = createPictogramSource({ finder: { find }, preload: () => Promise.resolve() });
+    render(
+      <I18nextProvider i18n={createI18n("es")}>
+        <Pictogram
+          keyword="opinión"
+          lineText="Das tu opinión en el museo."
+          lang="es"
+          alternatives={["museo"]}
+          source={source}
+        />
+      </I18nextProvider>,
+    );
+    expect(await screen.findByRole("img")).toHaveAttribute("src", IMAGE_URL);
   });
 });

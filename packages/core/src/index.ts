@@ -1,6 +1,6 @@
 export { ATTRIBUTION, LANGS, LEVELS, MAX_CHARS, truncateText } from "./constants.js";
 export type { LevelConfig } from "./constants.js";
-export { basicSimplify, STOP } from "./fallback.js";
+export { basicSimplify, sentenceKeywords, STOP } from "./fallback.js";
 export { parseLines, readAiText } from "./parse.js";
 export { createPictogramFinder, pictogramImageUrl, pictogramSearchUrl } from "./pictograms.js";
 export type {

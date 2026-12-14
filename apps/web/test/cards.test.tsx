@@ -144,8 +144,8 @@ describe("Cards view", () => {
     await user.type(screen.getByRole("textbox"), "Un texto.{Enter}");
     expect(screen.queryByRole("region", { name: "Tarjetas" })).toBeNull();
     expect(document.querySelector(".cards-nav")).toBeNull();
-    expect(document.querySelector("p.status")).toHaveTextContent(
-      "Paso 1 de 2: escribiendo frases simples…",
+    expect(document.querySelector(".erl [role=status]")).toHaveTextContent(
+      "Hacemos el texto más simple.",
     );
     expect(speech.said()).toHaveLength(0);
   });

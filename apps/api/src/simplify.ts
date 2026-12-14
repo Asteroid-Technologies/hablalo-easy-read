@@ -18,6 +18,25 @@ export const THINKING_TOGGLE_MODELS: readonly string[] = [
   "@cf/google/gemma-4-26b-a4b-it",
   "@cf/qwen/qwen3.8-27b",
 ];
+export const JSON_SCHEMA_MODELS: readonly string[] = ["@cf/google/gemma-4-26b-a4b-it"];
+
+export const LINES_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    lines: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          text: { type: "string" },
+          keywords: { type: "array", items: { type: "string" } },
+        },
+        required: ["text", "keywords"],
+      },
+    },
+  },
+  required: ["lines"],
+} as const;
 
 interface ValidRequest {
   readonly text: string;
@@ -54,6 +73,15 @@ export function supportsThinkingToggle(model: string): boolean {
   return THINKING_TOGGLE_MODELS.includes(model);
 }
 
+export function supportsJsonSchema(model: string): boolean {
+  return JSON_SCHEMA_MODELS.includes(model);
+}
+
+function withJsonSchema(input: AiChatInput, model: string): AiChatInput {
+  if (!supportsJsonSchema(model)) return input;
+  return { ...input, response_format: { type: "json_schema", json_schema: LINES_JSON_SCHEMA } };
+}
+
 export function buildAiInput({ text, lang, level }: ValidRequest, model: string): AiChatInput {
   const input: AiChatInput = {
     messages: [
@@ -63,8 +91,9 @@ export function buildAiInput({ text, lang, level }: ValidRequest, model: string)
     max_tokens: MAX_TOKENS,
     temperature: TEMPERATURE,
   };
-  if (!supportsThinkingToggle(model)) return input;
-  return { ...input, chat_template_kwargs: { enable_thinking: false } };
+  const structured = withJsonSchema(input, model);
+  if (!supportsThinkingToggle(model)) return structured;
+  return { ...structured, chat_template_kwargs: { enable_thinking: false } };
 }
 
 async function readBody(request: Request): Promise<ParsedBody> {

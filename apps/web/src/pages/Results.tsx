@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { CardsMode } from "../components/CardsMode";
 import { CardsPrint } from "../components/CardsPrint";
+import { EasyReadLoader, type LoaderStep } from "../components/EasyReadLoader";
 import { ResultList } from "../components/ResultList";
 import { ResultTools } from "../components/ResultTools";
 import { useLanguage } from "../hooks/useLanguage";
@@ -14,16 +15,24 @@ import "./Results.css";
 
 const NO_LINES: readonly [] = [];
 
-function useStatusText(): string {
+interface Progress {
+  readonly loaderStep: LoaderStep | null;
+  readonly found: number;
+  readonly total: number;
+  readonly statusText: string;
+}
+
+function useProgress(): Progress {
   const { t } = useTranslation();
   const { lang: interfaceLang } = useLanguage();
   const { status, result } = useAppState();
   const lines = result?.lines ?? NO_LINES;
   const pictograms = usePictogramProgress(lines, result?.lang ?? interfaceLang);
-  if (status === "loading") return t("stepWrite");
-  if (status !== "done") return "";
-  if (pictograms === "searching") return t("stepPictos");
-  return t("lines", { count: lines.length });
+  const counts = { found: pictograms.done, total: pictograms.total };
+  if (status === "loading") return { loaderStep: "simplify", ...counts, statusText: "" };
+  if (status !== "done") return { loaderStep: null, ...counts, statusText: "" };
+  if (pictograms.state === "searching") return { loaderStep: "pictos", ...counts, statusText: "" };
+  return { loaderStep: null, ...counts, statusText: t("lines", { count: lines.length }) };
 }
 
 function useCardFollowsReading(activeIndex: number | null, following: boolean): void {
@@ -39,12 +48,13 @@ export function Results() {
   const { result, cards } = useAppState();
   const { stop } = useSpeech();
   const { activeIndex } = useSpeechStatus();
-  const statusText = useStatusText();
+  const { loaderStep, found, total, statusText } = useProgress();
   const headingId = useId();
   const statusRef = useRef<HTMLParagraphElement>(null);
   const resultLang = result?.lang ?? interfaceLang;
   const lines = result?.lines ?? NO_LINES;
-  const showCards = cards.view === "cards";
+  const preparing = loaderStep !== null;
+  const showCards = cards.view === "cards" && !preparing;
   const card = lines[cards.index];
 
   useEffect(() => {
@@ -72,6 +82,14 @@ export function Results() {
       >
         {statusText}
       </p>
+      {loaderStep !== null && (
+        <EasyReadLoader
+          step={loaderStep}
+          aiDown={result?.aiDown ?? false}
+          found={found}
+          total={total}
+        />
+      )}
       {showCards && card !== undefined && (
         <CardsMode
           line={card}
@@ -81,7 +99,12 @@ export function Results() {
           speaking={activeIndex === cards.index}
         />
       )}
-      <ResultList lines={lines} lang={resultLang} activeIndex={activeIndex} hidden={showCards} />
+      <ResultList
+        lines={lines}
+        lang={resultLang}
+        activeIndex={activeIndex}
+        hidden={showCards || preparing}
+      />
       {showCards && <CardsPrint lines={lines} lang={resultLang} />}
       <details className="orig">
         <summary>{t("original")}</summary>
