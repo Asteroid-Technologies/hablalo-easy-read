@@ -109,6 +109,22 @@ describe("Cards view", () => {
     expect(texts.slice(0, 3)).toEqual([lines()[0], lines()[1], lines()[2]]);
   });
 
+  it("reads the first card before moving when it was not heard yet", async () => {
+    const user = userEvent.setup();
+    const speech = installSpeechSynthesis();
+    renderApp("es");
+    await showResults(user);
+    const next = within(cardsView()).getByRole("button", { name: "Siguiente" });
+
+    await user.click(next);
+    expect(counter()).toBe(`1 / ${String(lines().length)}`);
+    expect(speech.said().map((utterance) => utterance.text)).toEqual([lines()[0]]);
+
+    await user.click(next);
+    expect(counter()).toBe(`2 / ${String(lines().length)}`);
+    expect(speech.said().map((utterance) => utterance.text)).toEqual([lines()[0], lines()[1]]);
+  });
+
   it("ignores the arrows while the focus is outside the cards", async () => {
     const user = userEvent.setup();
     const speech = installSpeechSynthesis();
@@ -225,7 +241,9 @@ describe("View switch", () => {
     const speech = installSpeechSynthesis();
     renderApp("es");
     await showResults(user);
-    await user.click(within(cardsView()).getByRole("button", { name: "Siguiente" }));
+    const next = within(cardsView()).getByRole("button", { name: "Siguiente" });
+    await user.click(next);
+    await user.click(next);
     const spoken = speech.said().length;
 
     await user.click(viewButton("Lista"));

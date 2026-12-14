@@ -91,11 +91,12 @@ export function SpeechProvider({ engine: injectedEngine, children }: SpeechProvi
 
   const speakOne = useCallback(
     (text: string, lang: Lang) => {
-      if (engine === null) return;
+      if (engine === null) return false;
       stop();
       const utterance = buildUtterance(engine, text, lang, rate);
       queue.current = [utterance];
       engine.synth.speak(utterance);
+      return true;
     },
     [engine, rate, stop],
   );

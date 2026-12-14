@@ -1,25 +1,43 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useAppDispatch, useAppState } from "../state/appContext";
-import { clampCardIndex } from "../state/appState";
+import { clampCardIndex, type RunResult } from "../state/appState";
 import { useSpeech } from "../state/speechContext";
 
 export interface CardsControl {
   readonly show: (index: number) => void;
 }
 
-export function useCards(): CardsControl {
+interface HeardCard {
+  readonly result: RunResult;
+  readonly index: number;
+}
+
+export function useCards(current: number, speaking: boolean): CardsControl {
   const { result } = useAppState();
   const dispatch = useAppDispatch();
   const { speakOne } = useSpeech();
+  const heard = useRef<HeardCard | null>(null);
+
+  useEffect(() => {
+    if (speaking && result) heard.current = { result, index: current };
+  }, [current, result, speaking]);
 
   const show = useCallback(
     (index: number) => {
-      const next = clampCardIndex(index, result?.lines.length ?? 0);
+      if (!result) return;
+      const speak = (at: number): boolean => {
+        const line = result.lines[at];
+        if (!line || !speakOne(line.text, result.lang)) return false;
+        heard.current = { result, index: at };
+        return true;
+      };
+      const currentHeard = heard.current?.result === result && heard.current.index === current;
+      if (index > current && !currentHeard && speak(current)) return;
+      const next = clampCardIndex(index, result.lines.length);
       dispatch({ type: "showCard", index: next });
-      const line = result?.lines[next];
-      if (result && line) speakOne(line.text, result.lang);
+      speak(next);
     },
-    [dispatch, result, speakOne],
+    [current, dispatch, result, speakOne],
   );
 
   return { show };

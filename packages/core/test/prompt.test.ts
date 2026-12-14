@@ -13,6 +13,19 @@ describe("buildPrompt", () => {
         expect(prompt).toContain("Do not add information that is not in the text.");
       });
 
+      it(`asks for backup keywords for ${lang}/${level}`, () => {
+        const prompt = buildPrompt(lang, level);
+        expect(prompt).toContain("also give 1 or 2 backups");
+        expect(prompt).toContain('"backups":["word"]');
+      });
+
+      it(`keeps the point of view of the text for ${lang}/${level}`, () => {
+        const prompt = buildPrompt(lang, level);
+        expect(prompt).toContain("Keep the point of view of the text.");
+        expect(prompt).toContain("keep the first person");
+        expect(prompt).toContain("When the text speaks to the reader, address the reader as");
+      });
+
       it(`asks for common keywords taken from the sentence for ${lang}/${level}`, () => {
         const prompt = buildPrompt(lang, level);
         expect(prompt).toContain("picture dictionary for children");

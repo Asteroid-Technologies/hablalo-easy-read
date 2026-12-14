@@ -3,7 +3,7 @@ import { createContext, use } from "react";
 
 export interface SpeechControl {
   readonly speakLines: (lines: readonly Line[], lang: Lang) => void;
-  readonly speakOne: (text: string, lang: Lang) => void;
+  readonly speakOne: (text: string, lang: Lang) => boolean;
   readonly unlock: () => void;
   readonly stop: () => void;
 }

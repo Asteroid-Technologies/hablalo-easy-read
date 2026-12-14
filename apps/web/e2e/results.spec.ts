@@ -51,6 +51,9 @@ test.describe("E11 cards", () => {
     expect((await speech.spoken()).filter((utterance) => utterance.text !== "")).toEqual([]);
 
     await navButton(page, "next").click();
+    await expect(counter(page)).toHaveText(`1 / ${String(lineCount)}`);
+    await expect.poll(() => speech.current()).toBe(chosen?.easy[0]?.text);
+    await navButton(page, "next").click();
     await expect(counter(page)).toHaveText(`2 / ${String(lineCount)}`);
     await expect.poll(() => speech.current()).toBe(chosen?.easy[1]?.text);
     await page.keyboard.press("ArrowRight");
@@ -81,6 +84,8 @@ test.describe("E11 cards", () => {
   test("the view switch shows the list and goes back to the same card", async ({ page }) => {
     await showResults(page);
     await navButton(page, "next").click();
+    await navButton(page, "next").click();
+    await expect(counter(page)).toHaveText(`2 / ${String(lineCount)}`);
     await showList(page);
     await expect(viewButton(page, "list")).toBeFocused();
     await expect(cardsView(page)).toHaveCount(0);
