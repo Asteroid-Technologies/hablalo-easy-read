@@ -5,6 +5,8 @@ import { example, linesLabel, msg, type Lang, type Line } from "./i18n";
 export const queryBox = (page: Page): Locator => page.locator("textarea#q");
 export const toast = (page: Page): Locator => page.locator(".toast");
 export const statusLine = (page: Page): Locator => page.locator("p.status");
+export const loader = (page: Page): Locator => page.locator("main section.erl");
+export const loaderStatus = (page: Page): Locator => loader(page).locator("[role=status]");
 export const resultItems = (page: Page): Locator => page.locator("main ol.easy > li");
 export const resultTexts = (page: Page): Locator => page.locator("main ol.easy > li > span");
 export const panel = (page: Page): Locator => page.locator("#panel");

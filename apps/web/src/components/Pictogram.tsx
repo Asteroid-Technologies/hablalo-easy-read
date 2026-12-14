@@ -11,6 +11,7 @@ interface PictogramProps {
   readonly keyword: string;
   readonly lineText: string;
   readonly lang: Lang;
+  readonly alternatives?: readonly string[];
   readonly source?: PictogramSource;
 }
 
@@ -36,9 +37,15 @@ function useLocalIcon(keyword: string, lang: Lang): ReactNode {
   }
 }
 
-export function Pictogram({ keyword, lineText, lang, source = pictogramSource }: PictogramProps) {
+export function Pictogram({
+  keyword,
+  lineText,
+  lang,
+  alternatives,
+  source = pictogramSource,
+}: PictogramProps) {
   const icon = useLocalIcon(keyword, lang);
-  const imageUrl = usePictogram(keyword, lang, source);
+  const imageUrl = usePictogram(keyword, lang, source, alternatives);
   const isLocal = keyword.startsWith(LOCAL_ICON_PREFIX);
   const letter = initialOf(isLocal ? lineText : keyword || lineText);
 

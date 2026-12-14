@@ -39,8 +39,15 @@ const NEW_KEYS = [
   "view",
   "list",
   "cardOf",
-  "stepWrite",
-  "stepPictos",
+  "loadTitle",
+  "loadRead",
+  "loadSimplify",
+  "loadSimplifyNoAi",
+  "loadPictos",
+  "pictoCount",
+  "loadSlow",
+  "loadNoAiTitle",
+  "loadNoAiBody",
   "howSteps",
   "how1",
   "how2",
@@ -136,11 +143,19 @@ describe("locales", () => {
     ]);
   });
 
-  it("have no generic loading message, only the two steps", () => {
-    for (const lang of SUPPORTED_LANGS) expect(localeOf(lang)).not.toHaveProperty("loading");
+  it("have no generic loading message, only the loader steps", () => {
+    for (const lang of SUPPORTED_LANGS) {
+      expect(localeOf(lang)).not.toHaveProperty("loading");
+      expect(localeOf(lang)).not.toHaveProperty("stepWrite");
+    }
     const i18n = createI18n("es");
-    expect(i18n.t("stepWrite")).toBe("Paso 1 de 2: escribiendo frases simples…");
-    expect(i18n.t("stepPictos", { lng: "pt" })).toBe("Passo 2 de 2: procurando os pictogramas…");
+    expect(i18n.t("loadSimplify")).toBe("Hacemos el texto más simple.");
+    expect(i18n.t("pictoCount", { found: 3, total: 8, lng: "pt" })).toBe(
+      "Encontramos 3 de 8 pictogramas.",
+    );
+    expect(i18n.t("pictoCount", { found: 1, total: 2, lng: "en" })).toBe(
+      "We found 1 of 2 pictograms.",
+    );
     expect(i18n.t("cardOf", { n: 2, count: 5, lng: "en" })).toBe("Card 2 of 5");
     expect(i18n.t("cardOf", { n: 1, count: 1 })).toBe("Tarjeta 1 de 1");
   });

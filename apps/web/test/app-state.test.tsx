@@ -51,7 +51,7 @@ describe("appReducer", () => {
       status: "loading",
       runId: 3,
       level: "very",
-      result: { lines: [], original: "Texto", lang: "pt" },
+      result: { lines: [], original: "Texto", lang: "pt", aiDown: false },
     });
   });
 
@@ -63,16 +63,30 @@ describe("appReducer", () => {
       original: "x",
       lang: "en",
     });
-    const stale = appReducer(started, { type: "runFinished", runId: 1, lines, lang: "en" });
+    const stale = appReducer(started, {
+      type: "runFinished",
+      runId: 1,
+      lines,
+      lang: "en",
+      aiDown: false,
+    });
     expect(stale).toBe(started);
-    const done = appReducer(started, { type: "runFinished", runId: 2, lines, lang: "es" });
+    const done = appReducer(started, {
+      type: "runFinished",
+      runId: 2,
+      lines,
+      lang: "es",
+      aiDown: false,
+    });
     expect(done.status).toBe("done");
-    expect(done.result).toEqual({ lines, original: "x", lang: "es" });
+    expect(done.result).toEqual({ lines, original: "x", lang: "es", aiDown: false });
   });
 
   it("ignores a finished run when nothing was started", () => {
     const lines = [{ text: "Hola.", keywords: [] }];
-    expect(appReducer(initial, { type: "runFinished", runId: 0, lines, lang: "es" })).toBe(initial);
+    expect(
+      appReducer(initial, { type: "runFinished", runId: 0, lines, lang: "es", aiDown: false }),
+    ).toBe(initial);
   });
 
   it("goes back home with an empty query, keeping the result and the level", () => {
@@ -116,7 +130,13 @@ describe("cards state", () => {
     original: "x",
     lang: "es",
   });
-  const done = appReducer(started, { type: "runFinished", runId: 1, lines, lang: "es" });
+  const done = appReducer(started, {
+    type: "runFinished",
+    runId: 1,
+    lines,
+    lang: "es",
+    aiDown: false,
+  });
 
   it("clamps a card index between the first and the last card", () => {
     expect(clampCardIndex(-1, 3)).toBe(0);

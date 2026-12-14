@@ -8,6 +8,7 @@ export interface AiChatInput {
   readonly max_tokens: number;
   readonly temperature: number;
   readonly chat_template_kwargs?: { readonly enable_thinking: boolean };
+  readonly response_format?: { readonly type: "json_schema"; readonly json_schema: object };
 }
 
 export interface AiRunner {

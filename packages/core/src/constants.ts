@@ -16,7 +16,7 @@ export const LANGS = {
 
 export const LEVELS = {
   easy: { words: 12, lines: 14, label: "simple" },
-  very: { words: 7, lines: 9, label: "very simple" },
+  very: { words: 7, lines: 12, label: "very simple" },
 } as const satisfies Record<Level, LevelConfig>;
 
 export const ATTRIBUTION = {

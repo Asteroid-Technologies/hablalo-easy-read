@@ -2,6 +2,8 @@ import { buildPrompt, LEVELS, SimplifyResponseSchema } from "@hablalo/easy-read"
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_MODEL,
+  JSON_SCHEMA_MODELS,
+  LINES_JSON_SCHEMA,
   MAX_TOKENS,
   supportsThinkingToggle,
   TEMPERATURE,
@@ -52,6 +54,7 @@ describe.each(LANG_CODES.flatMap((lang) => LEVEL_CODES.map((level) => ({ lang, l
         ],
         max_tokens: 1200,
         temperature: 0.2,
+        response_format: { type: "json_schema", json_schema: LINES_JSON_SCHEMA },
         chat_template_kwargs: { enable_thinking: false },
       });
     });
@@ -99,6 +102,7 @@ describe("AI call", () => {
         ],
         max_tokens: 1200,
         temperature: 0.2,
+        response_format: { type: "json_schema", json_schema: LINES_JSON_SCHEMA },
         chat_template_kwargs: { enable_thinking: false },
       });
     },
@@ -125,6 +129,25 @@ describe("AI call", () => {
     await postJson(env, { text: SCHOOL_TEXT });
     expect(Object.keys(sentAiInput(ai).input)).not.toContain("chat_template_kwargs");
   });
+
+  it("asks the default model for JSON that matches the lines schema", async () => {
+    const { env, ai } = createTestEnv();
+    await postJson(env, { text: SCHOOL_TEXT });
+    expect(sentAiInput(ai).input.response_format).toEqual({
+      type: "json_schema",
+      json_schema: LINES_JSON_SCHEMA,
+    });
+    expect(JSON_SCHEMA_MODELS).toEqual(["@cf/google/gemma-4-26b-a4b-it"]);
+  });
+
+  it.each(["@cf/meta/other-model", "@cf/qwen/qwen3.8-27b"])(
+    "omits response_format for model %s",
+    async (model) => {
+      const { env, ai } = createTestEnv({ model });
+      await postJson(env, { text: SCHOOL_TEXT });
+      expect(Object.keys(sentAiInput(ai).input)).not.toContain("response_format");
+    },
+  );
 
   it("keeps the allowlist to exact model ids", () => {
     expect(THINKING_TOGGLE_MODELS).toEqual([

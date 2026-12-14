@@ -41,7 +41,7 @@ function toSentence(part: string): string {
   return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
 }
 
-function pickKeyword(sentence: string, lang: Lang): string {
+export function sentenceKeywords(sentence: string, lang: Lang): string[] {
   const stopWords = STOP[lang];
   const candidates = sentence
     .toLowerCase()
@@ -49,7 +49,11 @@ function pickKeyword(sentence: string, lang: Lang): string {
     .split(" ")
     .slice(0, KEYWORD_SCAN_LIMIT)
     .filter((word) => word.length >= MIN_KEYWORD_LENGTH && !stopWords.includes(word));
-  return candidates.sort((a, b) => b.length - a.length)[0] ?? "";
+  return [...new Set(candidates)].sort((a, b) => b.length - a.length);
+}
+
+function pickKeyword(sentence: string, lang: Lang): string {
+  return sentenceKeywords(sentence, lang)[0] ?? "";
 }
 
 export function basicSimplify(text: string, lang: Lang, level: Level): Line[] {

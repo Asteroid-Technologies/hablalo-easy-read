@@ -13,8 +13,8 @@ import { renderApp } from "./renderApp";
 
 const OWN_TEXT =
   "El centro de salud atenderá solamente por la mañana durante enero. Pedí tu turno por teléfono.";
-const STEP_WRITE = "Paso 1 de 2: escribiendo frases simples…";
-const STEP_PICTOS = "Paso 2 de 2: buscando los pictogramas…";
+const STEP_WRITE = "Hacemos el texto más simple.";
+const STEP_PICTOS = "Buscamos los pictogramas.";
 const PICTOGRAM_LINES = [
   { text: "La feria abre el sábado.", keywords: ["feria-etapas"] },
   { text: "Hay juegos.", keywords: ["svg:calendar"] },
@@ -32,6 +32,12 @@ function queryBox(): HTMLTextAreaElement {
 function status(): HTMLElement {
   const element = document.querySelector<HTMLElement>("p.status");
   if (!element) throw new Error("Missing status.");
+  return element;
+}
+
+function loaderStatus(): HTMLElement {
+  const element = document.querySelector<HTMLElement>(".erl [role=status]");
+  if (!element) throw new Error("Missing loader status.");
   return element;
 }
 
@@ -225,7 +231,7 @@ describe("Results from an example", () => {
     await user.click(queryBox());
     await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
-    expect(status()).toHaveTextContent(STEP_WRITE);
+    expect(loaderStatus()).toHaveTextContent(STEP_WRITE);
     await user.click(screen.getByRole("button", { name: "Volver" }));
 
     expect(document.body).not.toHaveClass("has-results");
@@ -323,7 +329,8 @@ describe("Results from the AI", () => {
     await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
 
-    expect(status()).toHaveTextContent(STEP_WRITE);
+    expect(loaderStatus()).toHaveTextContent(STEP_WRITE);
+    expect(status()).toHaveTextContent("");
     expect(lineTexts()).toEqual([]);
     release();
     await waitFor(() => {
@@ -346,7 +353,7 @@ describe("Results from the AI", () => {
     expect(toast()).toHaveTextContent("");
   });
 
-  it("announces the writing step, the pictogram step and then the sentences", async () => {
+  it("shows the loader steps and the pictogram count, then the sentences", async () => {
     const user = userEvent.setup();
     let releaseAi: () => void = () => undefined;
     let releasePictograms: () => void = () => undefined;
@@ -369,31 +376,49 @@ describe("Results from the AI", () => {
     await user.paste(OWN_TEXT);
     await user.keyboard("{Enter}");
 
-    expect(status()).toHaveTextContent(STEP_WRITE);
-    const announced: string[] = [status().textContent];
-    const observer = new MutationObserver(() => {
-      announced.push(status().textContent);
-    });
-    observer.observe(status(), { childList: true, characterData: true, subtree: true });
+    const loader = screen.getByRole("region", { name: "Estamos preparando tu texto" });
+    expect(loader).toHaveAttribute("aria-busy", "true");
+    expect(loaderStatus()).toHaveTextContent(STEP_WRITE);
+    expect(loaderStatus()).toHaveAttribute("aria-live", "polite");
+    expect(loader.querySelector('li[aria-current="step"]')).toHaveTextContent(STEP_WRITE);
+
     releaseAi();
     await waitFor(() => {
-      expect(status()).toHaveTextContent(STEP_PICTOS);
+      expect(loaderStatus()).toHaveTextContent(STEP_PICTOS);
     });
-    expect(lineTexts()).toEqual(PICTOGRAM_LINES.map((line) => line.text));
-    expect(document.querySelector(".card .picto")).toHaveTextContent("F");
+    expect(loader).toHaveTextContent("Encontramos 0 de 1 pictogramas.");
+    expect(document.querySelector(".card")).toBeNull();
+    expect(document.querySelector("ol.easy")).not.toBeVisible();
+    expect(status()).toHaveTextContent("");
 
     releasePictograms();
     await waitFor(() => {
       expect(status()).toHaveTextContent("2 frases simples");
     });
-    observer.disconnect();
+    expect(document.querySelector(".erl")).toBeNull();
     expect(status()).toHaveAttribute("aria-live", "polite");
-    expect(status()).toHaveAttribute("aria-atomic", "true");
-    expect(announced.filter((text, index) => text !== announced[index - 1])).toEqual([
-      STEP_WRITE,
-      STEP_PICTOS,
-      "2 frases simples",
-    ]);
+    expect(lineTexts()).toEqual(PICTOGRAM_LINES.map((line) => line.text));
+    expect(document.querySelector(".card .picto")).toHaveTextContent("F");
+  });
+
+  it("tells that the AI is not available while it looks for the pictograms", async () => {
+    const user = userEvent.setup();
+    mockGlobalFetch((url) =>
+      url === "/api/simplify"
+        ? Promise.resolve(jsonResponse({ error: "ai_unavailable" }, 503))
+        : new Promise(() => undefined),
+    );
+    renderApp("es");
+    await user.click(queryBox());
+    await user.paste("Mañana no hay clases en la escuela del barrio.");
+    await user.keyboard("{Enter}");
+
+    await waitFor(() => {
+      expect(loaderStatus()).toHaveTextContent(STEP_PICTOS);
+    });
+    const loader = screen.getByRole("region", { name: "Estamos preparando tu texto" });
+    expect(loader).toHaveTextContent("La inteligencia artificial no está disponible.");
+    expect(loader).toHaveTextContent("Hacemos el texto más simple, sin inteligencia artificial.");
   });
 
   it("shows the sentences after 10 s when the pictograms do not answer", async () => {
@@ -409,12 +434,12 @@ describe("Results from the AI", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
     });
-    expect(status()).toHaveTextContent(STEP_PICTOS);
+    expect(loaderStatus()).toHaveTextContent(STEP_PICTOS);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(PICTOGRAM_WAIT_MS - 1);
     });
-    expect(status()).toHaveTextContent(STEP_PICTOS);
+    expect(loaderStatus()).toHaveTextContent(STEP_PICTOS);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1);
     });

@@ -1,6 +1,8 @@
 import { expect, test } from "./fixtures";
 import {
   expectResultLines,
+  loader,
+  loaderStatus,
   openHome,
   queryBox,
   resultItems,
@@ -30,7 +32,7 @@ test.describe("E5 simplify with the AI", () => {
     const held = simplify.holdThenRespond(AI_LINES);
     await openHome(page);
     await submitText(page, FREE_TEXT);
-    await expect(statusLine(page)).toHaveText(msg("es", "stepWrite"));
+    await expect(loaderStatus(page)).toHaveText(msg("es", "loadSimplify"));
     await expect(page.locator("main section.cards-view")).toHaveCount(0);
     held.release();
     await expectResultLines(page, "es", AI_LINES);
@@ -49,7 +51,7 @@ test.describe("E5 simplify with the AI", () => {
 });
 
 test.describe("E5 loading steps", () => {
-  test("shows the pictogram step on the first card until ARASAAC answers", async ({
+  test("shows the loader with the pictogram count until ARASAAC answers", async ({
     page,
     simplify,
   }) => {
@@ -64,17 +66,21 @@ test.describe("E5 loading steps", () => {
     });
     await openHome(page);
     await submitText(page, FREE_TEXT);
-    await expect(statusLine(page)).toHaveText(msg("es", "stepPictos"));
-    await expect(page.locator("main section.cards-view .card p")).toHaveText(
-      AI_LINES[0]?.text ?? "",
+    await expect(loaderStatus(page)).toHaveText(msg("es", "loadPictos"));
+    await expect(loader(page)).toContainText("Encontramos 0 de 4 pictogramas.");
+    await expect(loader(page).locator("li[aria-current=step]")).toContainText(
+      msg("es", "loadPictos"),
     );
+    await expect(page.locator("main section.cards-view")).toHaveCount(0);
+    await expect(statusLine(page)).toBeEmpty();
     release();
     await expectResultLines(page, "es", AI_LINES);
+    await expect(loader(page)).toHaveCount(0);
   });
 });
 
 test.describe("E5 pictograms", () => {
-  test("a keyword without an ARASAAC pictogram shows the initial of the keyword", async ({
+  test("a keyword without an ARASAAC pictogram uses another word of the sentence", async ({
     page,
     simplify,
     arasaac,
@@ -84,11 +90,24 @@ test.describe("E5 pictograms", () => {
     await openHome(page);
     await submitText(page, FREE_TEXT);
     await expectResultLines(page, "es", AI_LINES);
+    await expect(resultItems(page).nth(1).locator(".picto img")).toHaveCount(1);
+    await expect(resultItems(page).nth(0).locator(".picto img")).toHaveCount(2);
+    expect(arasaac.searches).toContain("reloj");
+    expect(arasaac.searches.some((keyword) => keyword === "abre" || keyword === "diez")).toBe(true);
+  });
+
+  test("shows the initial when neither the keyword nor the sentence has a pictogram", async ({
+    page,
+    simplify,
+    arasaac,
+  }) => {
+    arasaac.markMissing("reloj", "abre", "diez");
+    simplify.respondWith(AI_LINES);
+    await openHome(page);
+    await submitText(page, FREE_TEXT);
+    await expectResultLines(page, "es", AI_LINES);
     await expect(resultItems(page).nth(1).locator(".picto")).toHaveText("R");
     await expect(resultItems(page).nth(0).locator(".picto img")).toHaveCount(2);
-    await expect
-      .poll(() => arasaac.searches.filter((keyword) => keyword === "reloj").length)
-      .toBe(2);
   });
 });
 
