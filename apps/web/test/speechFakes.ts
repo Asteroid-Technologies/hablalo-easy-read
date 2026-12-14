@@ -26,6 +26,37 @@ export interface FakeVoice extends VoiceLike {
   readonly name: string;
 }
 
+export function installLateVoices() {
+  let voices: readonly FakeVoice[] = [];
+  const listeners = new Set<() => void>();
+  const spoken: FakeUtterance[] = [];
+  const synth = {
+    speak: vi.fn((utterance: FakeUtterance) => {
+      spoken.push(utterance);
+    }),
+    cancel: vi.fn(),
+    getVoices: vi.fn(() => voices),
+    addEventListener: vi.fn((_type: string, listener: () => void) => {
+      listeners.add(listener);
+    }),
+    removeEventListener: vi.fn((_type: string, listener: () => void) => {
+      listeners.delete(listener);
+    }),
+  };
+  vi.stubGlobal("speechSynthesis", synth);
+  vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+  return {
+    said: () => spoken.filter((utterance) => utterance.text !== ""),
+    spoken,
+    load(next: readonly FakeVoice[]) {
+      voices = next;
+      act(() => {
+        for (const listener of listeners) listener();
+      });
+    },
+  };
+}
+
 export function installSpeechSynthesis(voices: readonly FakeVoice[] = []) {
   const spoken: FakeUtterance[] = [];
   const synth = {

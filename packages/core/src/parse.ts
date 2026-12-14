@@ -59,13 +59,22 @@ function cleanKeyword(keyword: unknown): string {
   return String(keyword).toLowerCase().replace(KEYWORD_NOISE, "").trim();
 }
 
+function cleanKeywords(value: unknown, exclude: readonly string[] = []): string[] {
+  const keywords: unknown[] = Array.isArray(value) ? value : [];
+  return keywords
+    .map(cleanKeyword)
+    .filter((keyword) => keyword !== "" && !exclude.includes(keyword))
+    .slice(0, KEYWORD_LIMIT);
+}
+
 function cleanLine(item: unknown): Line {
   const record: UnknownRecord = isRecord(item) ? item : {};
-  const keywords: unknown[] = Array.isArray(record.keywords) ? record.keywords : [];
-  return {
+  const line: Line = {
     text: toText(record.text).replace(/\s+/g, " ").trim(),
-    keywords: keywords.map(cleanKeyword).filter(Boolean).slice(0, KEYWORD_LIMIT),
+    keywords: cleanKeywords(record.keywords),
   };
+  const backups = cleanKeywords(record.backups, line.keywords);
+  return backups.length ? { ...line, backups } : line;
 }
 
 export function parseLines(raw: string, maxLines: number): Line[] {

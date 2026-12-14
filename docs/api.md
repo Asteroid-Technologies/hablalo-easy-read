@@ -29,12 +29,16 @@ Turns a text into easy-read lines with keywords for pictograms.
 {
   "lines": [
     { "text": "No hay escuela el lunes.", "keywords": ["lunes", "escuela"] },
-    { "text": "Están arreglando el edificio.", "keywords": ["arreglar"] }
+    {
+      "text": "Están arreglando el edificio.",
+      "keywords": ["arreglar"],
+      "backups": ["herramienta"]
+    }
   ]
 }
 ```
 
-Each line has a non-empty `text` and up to 2 `keywords`. The web looks up each keyword in ARASAAC.
+Each line has a non-empty `text`, up to 2 `keywords` and, optionally, up to 2 `backups`. The web looks up each keyword in ARASAAC; when a keyword has no pictogram it tries the backups and then other words of the sentence.
 
 ### Errors
 

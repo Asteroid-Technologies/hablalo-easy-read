@@ -30,6 +30,7 @@ export const LINES_JSON_SCHEMA = {
         properties: {
           text: { type: "string" },
           keywords: { type: "array", items: { type: "string" } },
+          backups: { type: "array", items: { type: "string" } },
         },
         required: ["text", "keywords"],
       },

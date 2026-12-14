@@ -197,6 +197,7 @@ test.describe("E17 keyboard and visible focus", () => {
       .getByRole("button", { name: msg("es", "prev"), exact: true })
       .focus();
     await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
     await expect(counter).toHaveText(`2 / ${total}`);
     await page.keyboard.press("Shift+ArrowRight");
     await expect(counter).toHaveText(`2 / ${total}`);

@@ -191,6 +191,18 @@ describe("Pictogram fallback to other words of the sentence", () => {
     ]);
   });
 
+  it("tries the AI backups before the words of the sentence", () => {
+    const line = {
+      text: "Tu opinión es importante para todos.",
+      keywords: ["opinión", "persona"],
+      backups: ["hablar", "pensar", "opinión"],
+    };
+    expect(pictogramQueries(line, "es")).toEqual([
+      { keyword: "opinión", alternatives: ["hablar", "pensar", "importante"] },
+      { keyword: "persona", alternatives: ["pensar", "hablar", "importante"] },
+    ]);
+  });
+
   it("shows the pictogram of another word of the line instead of the initial", async () => {
     const find = vi.fn<PictogramFinder["find"]>((word) =>
       Promise.resolve(word === "museo" ? IMAGE_URL : null),

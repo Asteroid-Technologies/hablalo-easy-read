@@ -30,14 +30,19 @@ export function isSearchableKeyword(keyword: string): boolean {
   return keyword.trim() !== "" && !keyword.startsWith(LOCAL_ICON_PREFIX);
 }
 
+function rotate(words: readonly string[], start: number): string[] {
+  return [...words.slice(start), ...words.slice(0, start)];
+}
+
 export function pictogramQueries(line: Line, lang: Lang): PictogramQuery[] {
   const own = new Set(line.keywords.map((keyword) => keyword.toLowerCase()));
-  const spare = sentenceKeywords(line.text, lang)
-    .filter((word) => !own.has(word))
+  const backups = [...new Set(line.backups ?? [])].filter((word) => !own.has(word));
+  const fromSentence = sentenceKeywords(line.text, lang)
+    .filter((word) => !own.has(word) && !backups.includes(word))
     .slice(0, MAX_ALTERNATIVES);
   return line.keywords.map((keyword, index) => ({
     keyword,
-    alternatives: [...spare.slice(index), ...spare.slice(0, index)],
+    alternatives: [...rotate(backups, index), ...rotate(fromSentence, index)],
   }));
 }
 

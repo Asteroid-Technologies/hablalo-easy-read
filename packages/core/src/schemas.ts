@@ -12,6 +12,7 @@ export const SimplifyRequestSchema = z.object({
 export const LineSchema = z.object({
   text: z.string().min(1),
   keywords: z.array(z.string()).max(2),
+  backups: z.array(z.string()).max(2).optional(),
 });
 
 export const SimplifyResponseSchema = z.object({

@@ -28,6 +28,8 @@ export interface SynthLike {
   speak(utterance: UtteranceLike): void;
   cancel(): void;
   getVoices(): readonly VoiceLike[];
+  addEventListener?(type: "voiceschanged", listener: () => void): void;
+  removeEventListener?(type: "voiceschanged", listener: () => void): void;
 }
 
 export interface SpeechEngine {
@@ -100,9 +102,12 @@ export function pickVoice<Voice extends VoiceLike>(
   lang: Lang,
 ): Voice | undefined {
   const exact = normalizeTag(VOICE_LANG[lang]);
-  const local = voices.filter((voice) => {
+  const sameLanguage = voices.filter((voice) => {
     const tag = normalizeTag(voice.lang);
-    return voice.localService && (tag === lang || tag.startsWith(`${lang}-`));
+    return tag === lang || tag.startsWith(`${lang}-`);
   });
-  return local.find((voice) => normalizeTag(voice.lang) === exact) ?? local[0];
+  const local = sameLanguage.filter((voice) => voice.localService);
+  const best = (list: readonly Voice[]) =>
+    list.find((voice) => normalizeTag(voice.lang) === exact) ?? list[0];
+  return best(local) ?? best(sameLanguage);
 }

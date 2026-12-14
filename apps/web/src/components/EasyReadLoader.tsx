@@ -4,14 +4,15 @@ import { useTranslation } from "react-i18next";
 import { useLanguage } from "../hooks/useLanguage";
 import "./EasyReadLoader.css";
 
-export type LoaderStep = "read" | "simplify" | "pictos";
+export type LoaderStep = "read" | "simplify" | "pictos" | "voices";
 
-const STEPS: readonly LoaderStep[] = ["read", "simplify", "pictos"];
+const STEPS: readonly LoaderStep[] = ["read", "simplify", "pictos", "voices"];
 
 export const LOADER_PICTOS = {
   read: 7141,
   simplify: 4645,
   pictos: 6946,
+  voices: 39687,
   wait: 8109,
   slow: 4676,
 } as const;
@@ -28,7 +29,8 @@ function Picto({ id, size }: { readonly id: number; readonly size: number }) {
   return <img className="pic" src={pictoUrl(id)} alt="" width={size} height={size} />;
 }
 
-function stepState(step: LoaderStep, current: LoaderStep): StepState {
+function stepState(step: LoaderStep, current: LoaderStep, voicesReady: boolean): StepState {
+  if (step === "voices" && voicesReady) return "done";
   const index = STEPS.indexOf(step);
   const currentIndex = STEPS.indexOf(current);
   if (index < currentIndex) return "done";
@@ -54,9 +56,10 @@ interface EasyReadLoaderProps {
   readonly aiDown: boolean;
   readonly found: number;
   readonly total: number;
+  readonly voicesReady: boolean;
 }
 
-export function EasyReadLoader({ step, aiDown, found, total }: EasyReadLoaderProps) {
+export function EasyReadLoader({ step, aiDown, found, total, voicesReady }: EasyReadLoaderProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const titleId = useId();
@@ -65,6 +68,7 @@ export function EasyReadLoader({ step, aiDown, found, total }: EasyReadLoaderPro
     read: t("loadRead"),
     simplify: aiDown ? t("loadSimplifyNoAi") : t("loadSimplify"),
     pictos: t("loadPictos"),
+    voices: t("loadVoices"),
   };
   const count = step === "pictos" && total > 0 ? t("pictoCount", { found, total }) : "";
 
@@ -73,7 +77,7 @@ export function EasyReadLoader({ step, aiDown, found, total }: EasyReadLoaderPro
       <h3 id={titleId}>{t("loadTitle")}</h3>
       <ol role="list">
         {STEPS.map((item) => {
-          const state = stepState(item, step);
+          const state = stepState(item, step, voicesReady);
           return (
             <li
               key={item}

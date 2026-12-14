@@ -23,7 +23,7 @@ function hasModifier(event: KeyboardEvent): boolean {
 export function CardsMode({ line, lang, index, count, speaking }: CardsModeProps) {
   const { t } = useTranslation();
   const { lang: interfaceLang } = useLanguage();
-  const { show } = useCards();
+  const { show } = useCards(index, speaking);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const step = CARD_STEPS[event.key];

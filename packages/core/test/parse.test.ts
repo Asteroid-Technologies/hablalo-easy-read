@@ -65,6 +65,16 @@ describe("parseLines behaviour", () => {
     ]);
   });
 
+  it("keeps up to 2 cleaned backups that are not keywords, and omits the field when empty", () => {
+    const raw =
+      '{"lines":[{"text":"Tu opinión es importante.","keywords":["opinión"],"backups":["Hablar!","opinión","pensar","decir"]},' +
+      '{"text":"Hay clases.","keywords":["clase"],"backups":[]}]}';
+    expect(parseEasy(raw)).toEqual([
+      { text: "Tu opinión es importante.", keywords: ["opinión"], backups: ["hablar", "pensar"] },
+      { text: "Hay clases.", keywords: ["clase"] },
+    ]);
+  });
+
   it("splits plain text into sentences without bullets or numbers", () => {
     const lines = parseEasy(rawOf("plainText"));
     expect(lines.map((line) => line.text)).toEqual([
