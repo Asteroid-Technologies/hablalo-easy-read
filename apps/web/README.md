@@ -74,7 +74,7 @@ The browser features used for the microphone and for reading aloud are different
   Firefox does not support it, so the microphone only shows a message.
   These requests are made by the browser itself and do not appear in DevTools.
 - **Reading aloud** uses the browser's speech synthesis. Some "online" voices (for example "Google español" in Chrome) send the text to the voice provider.
-  The page prefers a voice installed on the device (`localService`) for the language of the text. If there is none, the browser chooses the voice.
+  The page prefers a voice installed on the device (`localService`) for the language of the text. If there is none, it uses an online voice of the same language, for every sentence. If the device has no voice in that language, the page shows a message and does not read. If the browser lists no voices, the browser chooses the voice.
   If no voice is installed for that language, the browser may read with another language's voice.
 
 To avoid sending anything to those providers: do not use the microphone, and install the system voices for Spanish, Portuguese and English

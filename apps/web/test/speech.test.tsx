@@ -5,9 +5,10 @@ import { REDUCED_MOTION_QUERY } from "../src/hooks/useScrollIntoView";
 import { EXAMPLES } from "../src/lib/examples";
 import { DEFAULT_PREFS } from "../src/lib/prefs";
 import { pickVoice } from "../src/lib/voice";
+import { VOICES_WAIT_MS } from "../src/state/SpeechProvider";
 import { setMediaMatches } from "./matchMedia";
 import { renderApp } from "./renderApp";
-import { installSpeechSynthesis } from "./speechFakes";
+import { installLateVoices, installSpeechSynthesis } from "./speechFakes";
 
 const SCHOOL = "Aviso de la escuela";
 const VACCINES = "Aviso de vacunas";
@@ -48,8 +49,18 @@ describe("pickVoice", () => {
     expect(pickVoice(voices, "en")?.name).toBe("Local US");
   });
 
-  it("never picks a remote voice or another language", () => {
-    expect(pickVoice(voices.slice(0, 1), "es")).toBeUndefined();
+  it("falls back to an online voice of the language, never another language", () => {
+    expect(pickVoice(voices.slice(0, 1), "es")?.name).toBe("Remote AR");
+    expect(
+      pickVoice(
+        [
+          { name: "Remote PT", lang: "pt-PT", localService: false },
+          { name: "Remote BR", lang: "pt-BR", localService: false },
+          ...voices,
+        ],
+        "pt",
+      )?.name,
+    ).toBe("Remote BR");
     expect(pickVoice(voices, "pt")).toBeUndefined();
   });
 });
@@ -189,13 +200,84 @@ describe("Listen", () => {
     expect(speech.said()[0]?.voice).toBe(local);
   });
 
-  it("leaves the voice to the browser when there is no local voice", async () => {
+  it("uses an online voice of the language for every line when there is no local voice", async () => {
     const user = userEvent.setup();
-    const speech = installSpeechSynthesis([{ name: "Remote", lang: "es-AR", localService: false }]);
+    const remote = { name: "Remote", lang: "es-AR", localService: false };
+    const speech = installSpeechSynthesis([
+      { name: "Local US", lang: "en-US", localService: true },
+      remote,
+    ]);
+    renderApp("es");
+    await showExample(user);
+    await user.click(screen.getByRole("button", { name: "Escuchar" }));
+    expect(speech.said().length).toBeGreaterThan(1);
+    expect(speech.said().every((utterance) => utterance.voice === remote)).toBe(true);
+  });
+
+  it("warns and stays silent when there is no voice in the language", async () => {
+    const user = userEvent.setup();
+    const speech = installSpeechSynthesis([
+      { name: "Local US", lang: "en-US", localService: true },
+    ]);
+    renderApp("es");
+    await showExample(user);
+    await user.click(screen.getByRole("button", { name: "Escuchar" }));
+    expect(speech.said()).toHaveLength(0);
+    expect(document.querySelector(".toast")).toHaveTextContent(
+      "No hay una voz en este idioma en este dispositivo.",
+    );
+  });
+
+  it("leaves the voice to the browser when it lists no voices", async () => {
+    const user = userEvent.setup();
+    const speech = installSpeechSynthesis();
     renderApp("es");
     await showExample(user);
     await user.click(screen.getByRole("button", { name: "Escuchar" }));
     expect(speech.said()[0]?.voice).toBeNull();
+  });
+});
+
+describe("Voices that load late", () => {
+  it("waits for the voices and then reads with the voice of the language", async () => {
+    const user = userEvent.setup();
+    const speech = installLateVoices();
+    renderApp("es");
+    await showExample(user);
+    await waitFor(() => {
+      expect(document.querySelector('.erl li[aria-current="step"]')).toHaveTextContent(
+        "Preparamos la voz.",
+      );
+    });
+    await user.click(screen.getByRole("button", { name: "Escuchar" }));
+    expect(speech.said()).toHaveLength(0);
+    expect(speech.spoken).toHaveLength(1);
+
+    const remote = { name: "Remote AR", lang: "es-AR", localService: false };
+    speech.load([{ name: "Local US", lang: "en-US", localService: true }, remote]);
+    await waitFor(() => {
+      expect(speech.said().length).toBeGreaterThan(1);
+    });
+    expect(speech.said().every((utterance) => utterance.voice === remote)).toBe(true);
+    expect(document.querySelector(".erl")).toBeNull();
+  });
+
+  it("reads after the wait even when no voice arrives", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+    const speech = installLateVoices();
+    renderApp("es");
+    await showExample(user);
+    await user.click(screen.getByRole("button", { name: "Escuchar" }));
+    expect(speech.said()).toHaveLength(0);
+    act(() => {
+      vi.advanceTimersByTime(VOICES_WAIT_MS);
+    });
+    await waitFor(() => {
+      expect(speech.said().length).toBeGreaterThan(0);
+    });
+    expect(speech.said()[0]?.voice).toBeNull();
+    vi.useRealTimers();
   });
 });
 

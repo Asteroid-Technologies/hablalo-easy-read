@@ -26,12 +26,14 @@ function useProgress(): Progress {
   const { t } = useTranslation();
   const { lang: interfaceLang } = useLanguage();
   const { status, result } = useAppState();
+  const { voicesReady } = useSpeechStatus();
   const lines = result?.lines ?? NO_LINES;
   const pictograms = usePictogramProgress(lines, result?.lang ?? interfaceLang);
   const counts = { found: pictograms.done, total: pictograms.total };
   if (status === "loading") return { loaderStep: "simplify", ...counts, statusText: "" };
   if (status !== "done") return { loaderStep: null, ...counts, statusText: "" };
   if (pictograms.state === "searching") return { loaderStep: "pictos", ...counts, statusText: "" };
+  if (!voicesReady) return { loaderStep: "voices", ...counts, statusText: "" };
   return { loaderStep: null, ...counts, statusText: t("lines", { count: lines.length }) };
 }
 
@@ -47,7 +49,7 @@ export function Results() {
   const { lang: interfaceLang } = useLanguage();
   const { result, cards } = useAppState();
   const { stop } = useSpeech();
-  const { activeIndex } = useSpeechStatus();
+  const { activeIndex, voicesReady } = useSpeechStatus();
   const { loaderStep, found, total, statusText } = useProgress();
   const headingId = useId();
   const statusRef = useRef<HTMLParagraphElement>(null);
@@ -88,6 +90,7 @@ export function Results() {
           aiDown={result?.aiDown ?? false}
           found={found}
           total={total}
+          voicesReady={voicesReady}
         />
       )}
       {showCards && card !== undefined && (

@@ -11,6 +11,7 @@ export interface SpeechControl {
 export interface SpeechStatus {
   readonly speaking: boolean;
   readonly activeIndex: number | null;
+  readonly voicesReady: boolean;
 }
 
 export const SpeechContext = createContext<SpeechControl | null>(null);

@@ -15,16 +15,23 @@ interface LoaderProps {
   readonly aiDown?: boolean;
   readonly found?: number;
   readonly total?: number;
+  readonly voicesReady?: boolean;
 }
 
 function renderLoader(
-  { step, aiDown = false, found = 0, total = 0 }: LoaderProps,
+  { step, aiDown = false, found = 0, total = 0, voicesReady = false }: LoaderProps,
   lang: Lang = "es",
 ) {
   const i18n = createI18n(lang);
   return render(
     <I18nextProvider i18n={i18n}>
-      <EasyReadLoader step={step} aiDown={aiDown} found={found} total={total} />
+      <EasyReadLoader
+        step={step}
+        aiDown={aiDown}
+        found={found}
+        total={total}
+        voicesReady={voicesReady}
+      />
     </I18nextProvider>,
   );
 }
@@ -44,7 +51,7 @@ describe("EasyReadLoader", () => {
       "aria-busy",
       "true",
     );
-    expect(stepStates()).toEqual(["done", "active", "pending"]);
+    expect(stepStates()).toEqual(["done", "active", "pending", "pending"]);
     expect(document.querySelector('li[aria-current="step"]')).toHaveTextContent(
       "Hacemos el texto más simple.",
     );
@@ -57,7 +64,7 @@ describe("EasyReadLoader", () => {
       image.getAttribute("src"),
     );
     expect(sources).toEqual(
-      [LOADER_PICTOS.read, LOADER_PICTOS.simplify, LOADER_PICTOS.pictos].map(
+      [LOADER_PICTOS.read, LOADER_PICTOS.simplify, LOADER_PICTOS.pictos, LOADER_PICTOS.voices].map(
         (id) => `https://static.arasaac.org/pictograms/${String(id)}/${String(id)}_300.png`,
       ),
     );
@@ -69,11 +76,23 @@ describe("EasyReadLoader", () => {
 
   it("counts the pictograms and fills the bar", () => {
     renderLoader({ step: "pictos", found: 3, total: 8 }, "pt");
-    expect(stepStates()).toEqual(["done", "done", "active"]);
+    expect(stepStates()).toEqual(["done", "done", "active", "pending"]);
     expect(screen.getByText("Encontramos 3 de 8 pictogramas.")).toBeInTheDocument();
     const bar = document.querySelector(".erl .bar");
     expect(bar).not.toHaveAttribute("data-indeterminate");
     expect(bar?.querySelector("span")).toHaveStyle({ width: "37.5%" });
+  });
+
+  it("shows the voice step as done once the voices are loaded", () => {
+    renderLoader({ step: "simplify", voicesReady: true });
+    expect(stepStates()).toEqual(["done", "active", "pending", "done"]);
+  });
+
+  it("waits for the voices after the pictograms", () => {
+    renderLoader({ step: "voices", found: 8, total: 8 });
+    expect(stepStates()).toEqual(["done", "done", "done", "active"]);
+    expect(screen.getByRole("status")).toHaveTextContent("Preparamos la voz.");
+    expect(document.querySelector(".erl .bar")).toHaveAttribute("data-indeterminate");
   });
 
   it("keeps the bar indeterminate while it simplifies", () => {
