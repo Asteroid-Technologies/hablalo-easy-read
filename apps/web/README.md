@@ -144,4 +144,4 @@ The logo and the name "Háblalo" are not under the Apache License 2.0 (see [`bra
 - The logo and favicon come from `brand/` at the repository root through the Vite alias `@brand`.
   They are trademarks and are not under the Apache License 2.0 (see `brand/README.md`).
 - Fonts are served from this site with `@fontsource` (SIL Open Font License). No external font CDN.
-- CI: `.gitlab-ci.yml` at the repository root runs lint, format check, typecheck, unit tests, gitleaks, the web build and the Chromium e2e tests (390 and 1280 px) on merge requests and on pushes to `main` and `nueva-arquitectura` (e2e is manual there).
+- CI: `.github/workflows/ci.yml` runs lint, format check, typecheck, unit tests, gitleaks, the web build and the Chromium e2e tests (390 and 1280 px) on pull requests and on pushes to `main`.

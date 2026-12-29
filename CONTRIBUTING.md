@@ -34,7 +34,7 @@ Follow the code that already exists: find the most similar file and copy its sha
 
 ## Checks
 
-The GitLab CI (`.gitlab-ci.yml`) runs these checks. Run them before opening a pull request:
+GitHub Actions (`.github/workflows/ci.yml`) runs these checks. Run them before opening a pull request:
 
 ```bash
 pnpm lint
@@ -70,7 +70,7 @@ Accessibility is a requirement, not an extra:
 - The texts users write are private. Never store, log or return them in errors. The API has no logger and ESLint forbids `console`.
 - No CDNs and no third-party requests besides the simplify API and ARASAAC. Fonts and the PDF.js worker are served from the site.
 - Never commit `.env`, `.env.*`, `.dev.vars` or any key or token. Only `apps/api/.dev.vars.example`, which has no secrets.
-- The GitLab CI runs [gitleaks](https://github.com/gitleaks/gitleaks) on the whole history.
+- The CI runs [gitleaks](https://github.com/gitleaks/gitleaks) on the whole history.
 
 ## Licenses
 
