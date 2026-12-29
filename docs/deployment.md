@@ -145,5 +145,5 @@ If you add a new external origin (an image host, an API), add it to the CSP or t
 - `account_id`, API tokens, keys or certificates.
 - Internal URLs, or `workers.dev` subdomains other than the public demo, in documentation; use placeholders.
 
-`.gitignore` already covers these files. The GitLab pipeline runs gitleaks on the whole history (job `gitleaks` in `.gitlab-ci.yml`).
+`.gitignore` already covers these files. The CI runs gitleaks on the whole history (job `gitleaks` in `.github/workflows/ci.yml`).
 If the repository is published on GitHub, also enable secret scanning in **Settings → Code security**.

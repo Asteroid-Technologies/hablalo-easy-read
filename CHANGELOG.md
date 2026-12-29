@@ -19,7 +19,7 @@ The project does not publish versions yet; every change is listed under `[Unrele
   PDF and TXT reading in the browser, dictation, read aloud, full-screen cards, printing,
   accessibility panel (text size, high contrast, dark mode, easier-to-read font, voice speed) and interface in es, pt and en.
 - **Quality and CI:** Vitest unit tests in every package, Playwright end-to-end tests with mocked network and axe-core checks,
-  GitLab CI with lint, format check, typecheck, tests, build, gitleaks and Chromium e2e at 390 and 1280 px.
+  GitHub Actions CI with lint, format check, typecheck, tests, build, gitleaks and Chromium e2e at 390 and 1280 px.
   The CI installs pnpm with npm instead of Corepack.
 - **Deployment:** one Cloudflare Worker serves the web (Static Assets) and the API, deployed by Workers Builds from `main`.
   CORS only allows the Worker's own origin by default. Public demo at https://hablalo-easy-reading.asteroidtechs.workers.dev.
